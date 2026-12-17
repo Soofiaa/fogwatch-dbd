@@ -272,6 +272,8 @@ def crear_bot(almacen: AlmacenConfig | None = None):
             ]
             vista.add_item(discord.ui.TextDisplay("\n".join(lineas)))
             fotos = [c for c in grupo if c.imagen]
+            if grupo is sangre:
+                fotos = fotos[:1]  # un solo ícono de Puntos de Sangre
             if fotos:
                 galeria = discord.ui.MediaGallery()
                 for c in fotos[:10]:
