@@ -7,6 +7,7 @@ recolección automatizada sin consentimiento escrito.
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -45,7 +46,9 @@ class Codigo:
 
 def cargar() -> tuple[str, list[Codigo]]:
     datos = json.loads(RUTA.read_text(encoding="utf-8"))
-    return datos.get("verificado_el", ""), [Codigo(**c) for c in datos["codigos"]]
+    base = [Codigo(**c) for c in datos["codigos"]]
+    conocidos = {c.codigo for c in base}
+    return datos.get("verificado_el", ""), base + [c for c in _detectados() if c.codigo not in conocidos]
 
 
 def activos(hoy: date | None = None) -> list[Codigo]:
@@ -62,3 +65,25 @@ def buscar(codigo: str) -> Codigo | None:
         if c.codigo.casefold() == codigo.strip().casefold():
             return c
     return None
+
+
+RUTA_DETECTADOS = Path(os.environ.get("FOGWATCH_DETECTADOS", Path(__file__).resolve().parent.parent / "datos" / "codigos_detectados.json"))
+
+
+def _detectados() -> list[Codigo]:
+    try:
+        datos = json.loads(RUTA_DETECTADOS.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    return [Codigo(**c) for c in datos]
+
+
+def guardar_detectado(c: Codigo) -> bool:
+    """Guarda un código detectado si no existe ya en ningún registro."""
+    _, lista = cargar()
+    if any(x.codigo == c.codigo for x in lista):
+        return False
+    RUTA_DETECTADOS.parent.mkdir(parents=True, exist_ok=True)
+    datos = [x.__dict__ for x in _detectados()] + [c.__dict__]
+    RUTA_DETECTADOS.write_text(json.dumps(datos, ensure_ascii=False, indent=2), encoding="utf-8")
+    return True

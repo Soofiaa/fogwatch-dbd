@@ -15,7 +15,7 @@ except ImportError:  # los tests de lógica corren sin discord.py
     discord = None
     app_commands = None
 
-from . import codigos, i18n, limites, parches, steam, tarjetas
+from . import bluesky, codigos, i18n, limites, parches, steam, tarjetas
 from .config import (
     guardar_vinculo,
     obtener_vinculo,
@@ -484,6 +484,11 @@ def crear_bot(almacen: AlmacenConfig | None = None):
                         )
                         await canal.send(content=contenido, embed=embed)
                         registrar_aviso(almacen, guild.id, clave_local)
+                # Códigos oficiales nuevos desde el Bluesky de Behaviour.
+                try:
+                    await asyncio.to_thread(bluesky.detectar)
+                except Exception as error:
+                    print(f"Vigilancia Bluesky: {error}")
                 # Códigos: anuncio de nuevos y recordatorios 48 h / 6 h.
                 from datetime import date, timedelta
 
