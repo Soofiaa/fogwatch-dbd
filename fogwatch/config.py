@@ -147,3 +147,11 @@ def obtener_vinculo(almacen: AlmacenConfig, usuario_id: int) -> str | None:
         "SELECT steamid FROM vinculos WHERE usuario_id = ?", (usuario_id,)
     ).fetchone()
     return fila[0] if fila else None
+
+
+def borrar_servidor(almacen: AlmacenConfig, guild_id: int) -> None:
+    """Al expulsar el bot, los ajustes del servidor se borran de inmediato."""
+    _crear_tabla_avisos(almacen)
+    almacen._db.execute("DELETE FROM servidores WHERE guild_id = ?", (guild_id,))
+    almacen._db.execute("DELETE FROM avisos WHERE guild_id = ?", (guild_id,))
+    almacen._db.commit()

@@ -23,6 +23,7 @@ from .config import (
     AlmacenConfig,
     ConfigServidor,
     aviso_ya_enviado,
+    borrar_servidor,
     registrar_aviso,
 )
 
@@ -443,6 +444,10 @@ def crear_bot(almacen: AlmacenConfig | None = None):
         await interaccion.response.send_message(mensaje, ephemeral=True)
 
     @cliente.event
+    @cliente.event
+    async def on_guild_remove(guild: discord.Guild) -> None:
+        borrar_servidor(almacen, guild.id)
+
     async def on_ready() -> None:
         # Sincronización por servidor: los comandos aparecen al instante.
         # La sincronización global de Discord puede tardar hasta una hora.
