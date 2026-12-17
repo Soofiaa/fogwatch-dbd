@@ -220,7 +220,7 @@ def tarjeta_codigos(lista, idioma: str, verificado_el: str) -> dict:
     }
 
 
-def tarjeta_codigo(c, idioma: str, titulo_clave: str = "codes.detail_title") -> dict:
+def tarjeta_codigo(c, idioma: str, titulo_clave: str = "codes.detail_title", foto: str = "image") -> dict:
     def estado(clave: str) -> str:
         return i18n.texto(idioma, f"status.{clave}")
 
@@ -253,7 +253,7 @@ def tarjeta_codigo(c, idioma: str, titulo_clave: str = "codes.detail_title") -> 
         },
     }
     if getattr(c, "imagen", None):
-        tarjeta["image"] = {"url": c.imagen}
+        tarjeta[foto] = {"url": c.imagen}
     return tarjeta
 
 
@@ -341,4 +341,4 @@ def tarjetas_codigos(lista, idioma: str, verificado_el: str) -> list[dict]:
         "color": COLOR_IDENTIDAD,
         "footer": {"text": f"{i18n.texto(idioma, 'card.source')}: NightLight · {i18n.texto(idioma, 'codes.verified')} {verificado_el}"},
     }
-    return [cabecera] + [tarjeta_codigo(c, idioma) for c in lista[:9]]
+    return [cabecera] + [tarjeta_codigo(c, idioma, foto="thumbnail") for c in lista[:9]]
