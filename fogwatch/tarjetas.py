@@ -239,7 +239,7 @@ def tarjeta_codigo(c, idioma: str, titulo_clave: str = "codes.detail_title") -> 
     titulo = i18n.texto(idioma, titulo_clave)
     if "{codigo}" in titulo:
         titulo = titulo.format(codigo=c.codigo)
-    return {
+    tarjeta = {
         "title": titulo,
         "url": c.url,
         "description": f"`{c.codigo}`\n{i18n.texto(idioma, 'codes.redeem')}",
@@ -252,6 +252,9 @@ def tarjeta_codigo(c, idioma: str, titulo_clave: str = "codes.detail_title") -> 
             )
         },
     }
+    if getattr(c, "imagen", None):
+        tarjeta["image"] = {"url": c.imagen}
+    return tarjeta
 
 
 def _numero(valor: float, idioma: str) -> str:

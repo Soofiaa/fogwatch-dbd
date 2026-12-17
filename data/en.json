@@ -28,6 +28,7 @@
   "help.promise": "No alert without a source. No rumor dressed up as fact. If something is unconfirmed, the card says so.",
   "help.promise_title": "The promise",
   "help.title": "🌫️ Fogwatch DBD",
+  "limits.cooldown": "🌫️ Easy: wait {segundos} s and try again.",
   "meta.community": "Community · NightLight",
   "meta.official": "Official · Behaviour",
   "meta.period": "Period",

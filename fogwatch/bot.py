@@ -15,7 +15,7 @@ except ImportError:  # los tests de lógica corren sin discord.py
     discord = None
     app_commands = None
 
-from . import codigos, i18n, parches, steam, tarjetas
+from . import codigos, i18n, limites, parches, steam, tarjetas
 from .config import (
     guardar_vinculo,
     obtener_vinculo,
@@ -150,6 +150,23 @@ def crear_bot(almacen: AlmacenConfig | None = None):
     cliente = discord.Client(intents=intents)
     arbol = app_commands.CommandTree(cliente)
     cliente.arbol = arbol
+    limitador = limites.Limitador()
+
+    async def _revisar_limite(interaccion: discord.Interaction) -> bool:
+        nombre = interaccion.command.name if interaccion.command else ""
+        espera = limitador.permitir(interaccion.user.id, nombre)
+        if espera:
+            idioma = idioma_de(interaccion.guild_id)
+            await interaccion.response.send_message(
+                i18n.texto(idioma, "limits.cooldown").format(
+                    segundos=int(espera) + 1
+                ),
+                ephemeral=True,
+            )
+            return False
+        return True
+
+    arbol.interaction_check = _revisar_limite
 
     def idioma_de(guild_id: int | None) -> str:
         if guild_id is None:
@@ -185,11 +202,23 @@ def crear_bot(almacen: AlmacenConfig | None = None):
             i18n.texto(config.idioma, "test.sent"), ephemeral=True
         )
 
+    _cache_parches: dict[str, tuple[float, list]] = {}
+
+    async def _obtener_parches(idioma: str) -> list:
+        import time as _time
+
+        guardado = _cache_parches.get(idioma)
+        if guardado and _time.monotonic() - guardado[0] < 600:
+            return guardado[1]
+        lista = await _obtener_parches(idioma)
+        _cache_parches[idioma] = (_time.monotonic(), lista)
+        return lista
+
     async def _parche_actual(interaccion, constructor) -> None:
         idioma = idioma_de(interaccion.guild_id)
         await interaccion.response.defer(ephemeral=True)
         try:
-            lista = await asyncio.to_thread(parches.obtener_parches, 5, idioma)
+            lista = await _obtener_parches(idioma)
         except Exception:
             await interaccion.followup.send(
                 i18n.texto(idioma, "patch.error"), ephemeral=True
@@ -409,9 +438,7 @@ def crear_bot(almacen: AlmacenConfig | None = None):
             try:
                 por_idioma = {}
                 for idioma in ("es", "en"):
-                    lista = await asyncio.to_thread(
-                        parches.obtener_parches, 5, idioma
-                    )
+                    lista = await _obtener_parches(idioma)
                     if lista:
                         por_idioma[idioma] = lista[0]
                 if por_idioma:

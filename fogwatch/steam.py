@@ -6,6 +6,7 @@ Solo perfiles con detalles de juego públicos.
 from __future__ import annotations
 
 import json
+import time
 import os
 import re
 import urllib.parse
@@ -53,7 +54,13 @@ def resolver_steamid(entrada: str) -> str:
     return respuesta["steamid"]
 
 
+_cache_stats: dict[str, tuple[float, dict]] = {}
+
+
 def obtener_estadisticas(steamid: str) -> dict[str, float]:
+    guardado = _cache_stats.get(steamid)
+    if guardado and time.monotonic() - guardado[0] < 300:
+        return guardado[1]
     datos = _get(
         "ISteamUserStats/GetUserStatsForGame/v2/",
         {"appid": APPID_DBD, "steamid": steamid},
@@ -62,7 +69,9 @@ def obtener_estadisticas(steamid: str) -> dict[str, float]:
     stats = jugador.get("stats")
     if not stats:
         raise ErrorSteam("perfil_privado")
-    return {s["name"]: s["value"] for s in stats}
+    resultado = {s["name"]: s["value"] for s in stats}
+    _cache_stats[steamid] = (time.monotonic(), resultado)
+    return resultado
 
 
 def obtener_nombre(steamid: str) -> str | None:

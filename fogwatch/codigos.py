@@ -26,6 +26,7 @@ class Codigo:
     fuente: str
     url: str
     anunciar: bool = True
+    imagen: str | None = None
 
     def recompensa(self, idioma: str) -> str:
         return self.recompensa_es if idioma == "es" else self.recompensa_en
