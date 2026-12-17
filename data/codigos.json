@@ -1,0 +1,90 @@
+{
+  "codigos": [
+    {
+      "codigo": "SCOOBY",
+      "estado_codigo": "reported",
+      "estado_recompensa": "reported",
+      "estado_vencimiento": "reported",
+      "fuente": "NightLight",
+      "recompensa_en": "\"Scooby Snacks\" & \"Scooby's Collar Tag\" Charms",
+      "recompensa_es": "Amuletos «Scooby Snacks» y «Scooby's Collar Tag»",
+      "url": "https://nightlight.gg/codes",
+      "vence": "2027-01-11",
+      "anunciar": false
+    },
+    {
+      "codigo": "SANTACLOWNBNR",
+      "estado_codigo": "reported",
+      "estado_recompensa": "reported",
+      "estado_vencimiento": "reported",
+      "fuente": "NightLight",
+      "recompensa_en": "Santa's Best Effort Banner",
+      "recompensa_es": "Estandarte Santa's Best Effort",
+      "url": "https://nightlight.gg/codes",
+      "vence": "2026-12-31",
+      "anunciar": false
+    },
+    {
+      "codigo": "HARTSHORNE",
+      "estado_codigo": "reported",
+      "estado_recompensa": "reported",
+      "estado_vencimiento": "reported",
+      "fuente": "NightLight",
+      "recompensa_en": "Bunny Ride Charm",
+      "recompensa_es": "Amuleto Bunny Ride",
+      "url": "https://nightlight.gg/codes",
+      "vence": "2027-01-01",
+      "anunciar": false
+    },
+    {
+      "codigo": "DBDXHS",
+      "estado_codigo": "reported",
+      "estado_recompensa": "reported",
+      "estado_vencimiento": "reported",
+      "fuente": "NightLight",
+      "recompensa_en": "200,000 Bloodpoints",
+      "recompensa_es": "200.000 Puntos de Sangre",
+      "url": "https://nightlight.gg/codes",
+      "vence": "2026-12-31",
+      "anunciar": false
+    },
+    {
+      "codigo": "DBDXHH",
+      "estado_codigo": "reported",
+      "estado_recompensa": "reported",
+      "estado_vencimiento": "reported",
+      "fuente": "NightLight",
+      "recompensa_en": "200,000 Bloodpoints",
+      "recompensa_es": "200.000 Puntos de Sangre",
+      "url": "https://nightlight.gg/codes",
+      "vence": "2026-12-31",
+      "anunciar": false
+    },
+    {
+      "codigo": "DBDDY",
+      "estado_codigo": "reported",
+      "estado_recompensa": "reported",
+      "estado_vencimiento": "reported",
+      "fuente": "NightLight",
+      "recompensa_en": "200,000 Bloodpoints",
+      "recompensa_es": "200.000 Puntos de Sangre",
+      "url": "https://nightlight.gg/codes",
+      "vence": "2026-12-31",
+      "anunciar": false
+    },
+    {
+      "codigo": "ROADTRIP",
+      "estado_codigo": "reported",
+      "estado_recompensa": "reported",
+      "estado_vencimiento": "reported",
+      "fuente": "NightLight",
+      "recompensa_en": "Dark Bomber Torso for Shane Wiigwaas",
+      "recompensa_es": "Torso Dark Bomber para Shane Wiigwaas",
+      "url": "https://nightlight.gg/codes",
+      "vence": "2027-10-01",
+      "anunciar": false
+    }
+  ],
+  "fuente_principal": "NightLight (tracker comunitario), cruzado con prensa de códigos",
+  "verificado_el": "2026-12-17"
+}

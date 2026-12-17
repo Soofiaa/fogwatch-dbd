@@ -1,0 +1,484 @@
+"""Arranque del bot y comandos slash de la Fase 0.
+
+El token vive solo en la variable de entorno DISCORD_TOKEN (archivo .env
+local, ignorado por git). Nunca se imprime.
+"""
+from __future__ import annotations
+
+import asyncio
+import os
+
+try:
+    import discord
+    from discord import app_commands
+except ImportError:  # los tests de lógica corren sin discord.py
+    discord = None
+    app_commands = None
+
+from . import codigos, i18n, parches, steam, tarjetas
+from .config import (
+    guardar_vinculo,
+    obtener_vinculo,
+    CATEGORIAS,
+    AlmacenConfig,
+    ConfigServidor,
+    aviso_ya_enviado,
+    registrar_aviso,
+)
+
+# Nombre y descripción de cada comando en ambos idiomas: Discord muestra
+# el comando en el idioma de cada persona.
+COMANDOS = {
+    "configurar": {
+        "en": "settings",
+        "descripcion_es": "Configura idioma, canal y avisos de Fogwatch",
+        "descripcion_en": "Set Fogwatch language, channel and alerts",
+        "solo_admin": True,
+    },
+    "probar": {
+        "en": "test",
+        "descripcion_es": "Envía la tarjeta de prueba al canal de avisos",
+        "descripcion_en": "Send the test card to the alert channel",
+        "solo_admin": False,
+    },
+    "ayuda": {
+        "en": "help",
+        "descripcion_es": "Qué hace Fogwatch DBD y sus comandos",
+        "descripcion_en": "What Fogwatch DBD does and its commands",
+        "solo_admin": False,
+    },
+    "actualizacion": {
+        "en": "update",
+        "descripcion_es": "La actualización más reciente de Dead by Daylight",
+        "descripcion_en": "The latest Dead by Daylight update",
+        "solo_admin": False,
+    },
+    "parche": {
+        "en": "patch",
+        "descripcion_es": "Notas del parche más reciente, con detalle",
+        "descripcion_en": "Latest patch notes, in detail",
+        "solo_admin": False,
+    },
+    "eventos": {
+        "en": "events",
+        "descripcion_es": "Eventos vigentes y próximos del juego",
+        "descripcion_en": "Current and upcoming in-game events",
+        "solo_admin": False,
+    },
+    "codigos": {
+        "en": "codes",
+        "descripcion_es": "Códigos activos de Dead by Daylight",
+        "descripcion_en": "Active Dead by Daylight codes",
+        "solo_admin": False,
+    },
+    "codigo": {
+        "en": "code",
+        "descripcion_es": "Detalle de un código: recompensa, vencimiento y fuente",
+        "descripcion_en": "Code detail: reward, expiry and source",
+        "solo_admin": False,
+    },
+    "vincular": {
+        "en": "link",
+        "descripcion_es": "Vincula tu cuenta de Steam para ver tus estadísticas",
+        "descripcion_en": "Link your Steam account to see your statistics",
+        "solo_admin": False,
+    },
+    "estadisticas": {
+        "en": "statistics",
+        "descripcion_es": "Estadísticas de Dead by Daylight desde Steam",
+        "descripcion_en": "Dead by Daylight statistics from Steam",
+        "solo_admin": False,
+    },
+    "comparar": {
+        "en": "compare",
+        "descripcion_es": "Compara tus estadísticas con otra persona vinculada",
+        "descripcion_en": "Compare your statistics with another linked person",
+        "solo_admin": False,
+    },
+    "meta": {
+        "en": "meta",
+        "descripcion_es": "Meta del juego con fuente, período y muestra",
+        "descripcion_en": "Game meta with source, period and sample",
+        "solo_admin": False,
+    },
+    "fuentes": {
+        "en": "sources",
+        "descripcion_es": "De dónde salen los datos y qué significa cada estado",
+        "descripcion_en": "Where the data comes from and what each status means",
+        "solo_admin": False,
+    },
+}
+
+
+def cargar_env(ruta: str = ".env") -> None:
+    """Carga variables desde un .env local, sin pisar las ya definidas."""
+    try:
+        lineas = open(ruta, encoding="utf-8").read().splitlines()
+    except FileNotFoundError:
+        return
+    for linea in lineas:
+        linea = linea.strip()
+        if not linea or linea.startswith("#") or "=" not in linea:
+            continue
+        clave, valor = linea.split("=", 1)
+        os.environ.setdefault(clave.strip(), valor.strip())
+
+
+def token_desde_entorno() -> str:
+    cargar_env()
+    token = os.environ.get("DISCORD_TOKEN", "").strip()
+    if not token:
+        raise SystemExit(
+            "Falta DISCORD_TOKEN. Crea un archivo .env local con "
+            "DISCORD_TOKEN=tu-token (ver .env.example y el README). "
+            "Nunca compartas ese token."
+        )
+    return token
+
+
+def crear_bot(almacen: AlmacenConfig | None = None):
+    """Crea el cliente de discord.py con los comandos de la Fase 0."""
+    if discord is None:
+        raise SystemExit(
+            "Falta discord.py. Instala las dependencias con "
+            "pip install -r requirements.txt"
+        )
+    almacen = almacen or AlmacenConfig(
+        os.environ.get("FOGWATCH_DB", "fogwatch.sqlite3")
+    )
+    intents = discord.Intents.default()
+    cliente = discord.Client(intents=intents)
+    arbol = app_commands.CommandTree(cliente)
+    cliente.arbol = arbol
+
+    def idioma_de(guild_id: int | None) -> str:
+        if guild_id is None:
+            return "es"
+        return almacen.obtener(guild_id).idioma
+
+    @arbol.command(name="ayuda", description=COMANDOS["ayuda"]["descripcion_es"])
+    async def ayuda(interaccion: discord.Interaction) -> None:
+        idioma = idioma_de(interaccion.guild_id)
+        embed = discord.Embed.from_dict(tarjetas.tarjeta_ayuda(idioma))
+        await interaccion.response.send_message(embed=embed, ephemeral=True)
+
+    @arbol.command(name="fuentes", description=COMANDOS["fuentes"]["descripcion_es"])
+    async def fuentes(interaccion: discord.Interaction) -> None:
+        idioma = idioma_de(interaccion.guild_id)
+        embed = discord.Embed.from_dict(tarjetas.tarjeta_fuentes(idioma))
+        await interaccion.response.send_message(embed=embed, ephemeral=True)
+
+    @arbol.command(name="probar", description=COMANDOS["probar"]["descripcion_es"])
+    async def probar(interaccion: discord.Interaction) -> None:
+        config = almacen.obtener(interaccion.guild_id or 0)
+        if config.canal_id is None:
+            await interaccion.response.send_message(
+                i18n.texto(config.idioma, "settings.no_channel"), ephemeral=True
+            )
+            return
+        canal = cliente.get_channel(config.canal_id)
+        datos = tarjetas.tarjeta_prueba(config.idioma)
+        embed = discord.Embed.from_dict(datos)
+        if canal is not None:
+            await canal.send(embed=embed)
+        await interaccion.response.send_message(
+            i18n.texto(config.idioma, "test.sent"), ephemeral=True
+        )
+
+    async def _parche_actual(interaccion, constructor) -> None:
+        idioma = idioma_de(interaccion.guild_id)
+        await interaccion.response.defer(ephemeral=True)
+        try:
+            lista = await asyncio.to_thread(parches.obtener_parches, 5, idioma)
+        except Exception:
+            await interaccion.followup.send(
+                i18n.texto(idioma, "patch.error"), ephemeral=True
+            )
+            return
+        if not lista:
+            await interaccion.followup.send(
+                i18n.texto(idioma, "patch.none"), ephemeral=True
+            )
+            return
+        embed = discord.Embed.from_dict(constructor(lista[0], idioma))
+        await interaccion.followup.send(embed=embed, ephemeral=True)
+
+    @arbol.command(
+        name="actualizacion",
+        description=COMANDOS["actualizacion"]["descripcion_es"],
+    )
+    async def actualizacion(interaccion: discord.Interaction) -> None:
+        await _parche_actual(interaccion, tarjetas.tarjeta_parche)
+
+    @arbol.command(name="parche", description=COMANDOS["parche"]["descripcion_es"])
+    async def parche(interaccion: discord.Interaction) -> None:
+        await _parche_actual(interaccion, tarjetas.tarjeta_parche)
+
+    @arbol.command(
+        name="eventos", description=COMANDOS["eventos"]["descripcion_es"]
+    )
+    async def eventos(interaccion: discord.Interaction) -> None:
+        await _parche_actual(interaccion, tarjetas.tarjeta_eventos)
+
+    @arbol.command(name="codigos", description=COMANDOS["codigos"]["descripcion_es"])
+    async def codigos_cmd(interaccion: discord.Interaction) -> None:
+        idioma = idioma_de(interaccion.guild_id)
+        verificado, _ = codigos.cargar()
+        embed = discord.Embed.from_dict(
+            tarjetas.tarjeta_codigos(codigos.activos(), idioma, verificado)
+        )
+        await interaccion.response.send_message(embed=embed, ephemeral=True)
+
+    @arbol.command(name="codigo", description=COMANDOS["codigo"]["descripcion_es"])
+    async def codigo_cmd(interaccion: discord.Interaction, codigo: str) -> None:
+        idioma = idioma_de(interaccion.guild_id)
+        encontrado = codigos.buscar(codigo)
+        if encontrado is None:
+            await interaccion.response.send_message(
+                i18n.texto(idioma, "codes.not_found"), ephemeral=True
+            )
+            return
+        embed = discord.Embed.from_dict(tarjetas.tarjeta_codigo(encontrado, idioma))
+        await interaccion.response.send_message(embed=embed, ephemeral=True)
+
+    def _error_steam(idioma: str, error: steam.ErrorSteam) -> str:
+        claves = {
+            "sin_clave": "stats.no_key",
+            "perfil_privado": "stats.private",
+            "no_encontrado": "stats.not_found",
+        }
+        return i18n.texto(idioma, claves.get(str(error), "stats.error"))
+
+    @arbol.command(name="vincular", description=COMANDOS["vincular"]["descripcion_es"])
+    async def vincular_cmd(interaccion: discord.Interaction, perfil: str) -> None:
+        idioma = idioma_de(interaccion.guild_id)
+        await interaccion.response.defer(ephemeral=True)
+        try:
+            steamid = await asyncio.to_thread(steam.resolver_steamid, perfil)
+        except steam.ErrorSteam as error:
+            print(f"Fogwatch: error vinculando Steam: {error}")
+            await interaccion.followup.send(_error_steam(idioma, error), ephemeral=True)
+            return
+        guardar_vinculo(almacen, interaccion.user.id, steamid)
+        await interaccion.followup.send(i18n.texto(idioma, "stats.linked"), ephemeral=True)
+
+    @arbol.command(name="estadisticas", description=COMANDOS["estadisticas"]["descripcion_es"])
+    async def estadisticas_cmd(
+        interaccion: discord.Interaction, usuario: discord.Member | None = None
+    ) -> None:
+        idioma = idioma_de(interaccion.guild_id)
+        objetivo = usuario or interaccion.user
+        steamid = obtener_vinculo(almacen, objetivo.id)
+        if steamid is None:
+            await interaccion.response.send_message(
+                i18n.texto(idioma, "stats.not_linked"), ephemeral=True
+            )
+            return
+        await interaccion.response.defer()
+        try:
+            stats = await asyncio.to_thread(steam.obtener_estadisticas, steamid)
+            nombre_steam = await asyncio.to_thread(steam.obtener_nombre, steamid)
+        except steam.ErrorSteam as error:
+            await interaccion.followup.send(_error_steam(idioma, error), ephemeral=True)
+            return
+        embed = discord.Embed.from_dict(
+            tarjetas.tarjeta_estadisticas(nombre_steam or objetivo.display_name, stats, idioma)
+        )
+        await interaccion.followup.send(embed=embed)
+
+    @arbol.command(name="comparar", description=COMANDOS["comparar"]["descripcion_es"])
+    async def comparar_cmd(
+        interaccion: discord.Interaction, usuario: discord.Member
+    ) -> None:
+        idioma = idioma_de(interaccion.guild_id)
+        propio = obtener_vinculo(almacen, interaccion.user.id)
+        ajeno = obtener_vinculo(almacen, usuario.id)
+        if propio is None or ajeno is None:
+            await interaccion.response.send_message(
+                i18n.texto(idioma, "stats.not_linked"), ephemeral=True
+            )
+            return
+        await interaccion.response.defer()
+        try:
+            stats_a = await asyncio.to_thread(steam.obtener_estadisticas, propio)
+            stats_b = await asyncio.to_thread(steam.obtener_estadisticas, ajeno)
+            nombre_a = await asyncio.to_thread(steam.obtener_nombre, propio)
+            nombre_b = await asyncio.to_thread(steam.obtener_nombre, ajeno)
+        except steam.ErrorSteam as error:
+            await interaccion.followup.send(_error_steam(idioma, error), ephemeral=True)
+            return
+        for nombre, stats in (
+            (nombre_a or interaccion.user.display_name, stats_a),
+            (nombre_b or usuario.display_name, stats_b),
+        ):
+            embed = discord.Embed.from_dict(
+                tarjetas.tarjeta_estadisticas(nombre, stats, idioma)
+            )
+            await interaccion.followup.send(embed=embed)
+
+    @arbol.command(name="meta", description=COMANDOS["meta"]["descripcion_es"])
+    async def meta_cmd(interaccion: discord.Interaction) -> None:
+        idioma = idioma_de(interaccion.guild_id)
+        embed = discord.Embed.from_dict(tarjetas.tarjeta_meta(idioma))
+        await interaccion.response.send_message(embed=embed)
+
+    @arbol.command(
+        name="configurar", description=COMANDOS["configurar"]["descripcion_es"]
+    )
+    @app_commands.default_permissions(administrator=True)
+    async def configurar(
+        interaccion: discord.Interaction,
+        idioma: str,
+        canal: discord.TextChannel,
+        actualizaciones: bool | None = None,
+        eventos: bool | None = None,
+        codigos: bool | None = None,
+        estadisticas: bool | None = None,
+        rol: discord.Role | None = None,
+    ) -> None:
+        if idioma not in i18n.IDIOMAS:
+            await interaccion.response.send_message(
+                "Idioma no válido: usa es o en.", ephemeral=True
+            )
+            return
+        config = almacen.obtener(interaccion.guild_id or 0)
+        config.idioma = idioma
+        config.canal_id = canal.id
+        # Solo cambia las categorías que el administrador tocó; el resto
+        # conserva su valor. El rol es opcional y nunca es @everyone.
+        cambios = {
+            "updates": actualizaciones,
+            "events": eventos,
+            "codes": codigos,
+            "stats": estadisticas,
+        }
+        activas = set(config.categorias)
+        for categoria, valor in cambios.items():
+            if valor is True:
+                activas.add(categoria)
+            elif valor is False:
+                activas.discard(categoria)
+        config.categorias = tuple(c for c in CATEGORIAS if c in activas)
+        if rol is not None:
+            config.rol_id = rol.id
+        almacen.guardar(config)
+        categorias_txt = ", ".join(
+            i18n.texto(idioma, f"category.{c}") for c in config.categorias
+        ) or i18n.texto(idioma, "settings.no_categories")
+        rol_txt = (
+            f"<@&{config.rol_id}>"
+            if config.rol_id
+            else i18n.texto(idioma, "settings.none")
+        )
+        plantilla = i18n.texto(idioma, "settings.saved_detail")
+        mensaje = plantilla.format(
+            idioma=idioma,
+            language=idioma,
+            canal=canal.mention,
+            channel=canal.mention,
+            categorias=categorias_txt,
+            categories=categorias_txt,
+            rol=rol_txt,
+            role=rol_txt,
+        )
+        await interaccion.response.send_message(mensaje, ephemeral=True)
+
+    @cliente.event
+    async def on_ready() -> None:
+        # Sincronización por servidor: los comandos aparecen al instante.
+        # La sincronización global de Discord puede tardar hasta una hora.
+        if os.environ.get("FOGWATCH_PUBLIC", "").strip() == "1":
+            # Lanzamiento público: comandos globales para todos los
+            # servidores. La propagación puede tardar hasta una hora.
+            await arbol.sync()
+        else:
+            # Pruebas: sincronización por servidor, aparece al instante.
+            for guild in cliente.guilds:
+                arbol.copy_global_to(guild=guild)
+                await arbol.sync(guild=guild)
+            arbol.clear_commands(guild=None)
+            await arbol.sync()
+        print(f"Fogwatch DBD conectado como {cliente.user}")
+        if not getattr(cliente, "_vigilancia_parches", False):
+            cliente._vigilancia_parches = True
+            asyncio.create_task(_vigilar_parches())
+
+    async def _vigilar_parches() -> None:
+        """Cada 30 min: parche nuevo o editado se anuncia una sola vez."""
+        while True:
+            try:
+                por_idioma = {}
+                for idioma in ("es", "en"):
+                    lista = await asyncio.to_thread(
+                        parches.obtener_parches, 5, idioma
+                    )
+                    if lista:
+                        por_idioma[idioma] = lista[0]
+                if por_idioma:
+                    actual = por_idioma.get("en") or next(iter(por_idioma.values()))
+                    for guild in cliente.guilds:
+                        config = almacen.obtener(guild.id)
+                        if config.canal_id is None:
+                            continue
+                        if "updates" not in config.categorias:
+                            continue
+                        parche_local = por_idioma.get(config.idioma, actual)
+                        clave_local = f"{parche_local.clave}:{config.idioma}"
+                        if aviso_ya_enviado(almacen, guild.id, clave_local):
+                            continue
+                        canal = cliente.get_channel(config.canal_id)
+                        if canal is None:
+                            continue
+                        embed = discord.Embed.from_dict(
+                            tarjetas.tarjeta_parche(parche_local, config.idioma)
+                        )
+                        contenido = (
+                            f"<@&{config.rol_id}>" if config.rol_id else None
+                        )
+                        await canal.send(content=contenido, embed=embed)
+                        registrar_aviso(almacen, guild.id, clave_local)
+                # Códigos: anuncio de nuevos y recordatorios 48 h / 6 h.
+                from datetime import date, timedelta
+
+                hoy = date.today()
+                for guild in cliente.guilds:
+                    config = almacen.obtener(guild.id)
+                    if config.canal_id is None or "codes" not in config.categorias:
+                        continue
+                    canal = cliente.get_channel(config.canal_id)
+                    if canal is None:
+                        continue
+                    for c in codigos.activos():
+                        claves = [(c.clave, "codes.new")] if c.anunciar else []
+                        if c.vence:
+                            vence = date.fromisoformat(c.vence)
+                            if vence - hoy <= timedelta(days=2):
+                                claves.append((f"{c.clave}:48h", "codes.reminder"))
+                            if vence - hoy <= timedelta(hours=6):
+                                claves.append((f"{c.clave}:6h", "codes.reminder"))
+                        for clave, titulo in claves:
+                            clave_local = f"{clave}:{config.idioma}"
+                            if aviso_ya_enviado(almacen, guild.id, clave_local):
+                                continue
+                            embed = discord.Embed.from_dict(
+                                tarjetas.tarjeta_codigo(c, config.idioma, titulo)
+                            )
+                            contenido = (
+                                f"<@&{config.rol_id}>" if config.rol_id else None
+                            )
+                            await canal.send(content=contenido, embed=embed)
+                            registrar_aviso(almacen, guild.id, clave_local)
+            except Exception as error:  # la vigilancia nunca tumba el bot
+                print(f"Vigilancia de parches: {error}")
+            await asyncio.sleep(30 * 60)
+
+    return cliente
+
+
+def main() -> None:
+    token = token_desde_entorno()
+    crear_bot().run(token)
+
+
+if __name__ == "__main__":
+    main()

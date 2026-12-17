@@ -1,0 +1,10 @@
+services:
+  fogwatch:
+    build: .
+    container_name: fogwatch-dbd
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      FOGWATCH_PUBLIC: "1"
+    volumes:
+      - ./datos:/app/datos
