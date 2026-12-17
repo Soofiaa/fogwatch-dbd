@@ -253,10 +253,11 @@ def crear_bot(almacen: AlmacenConfig | None = None):
     async def codigos_cmd(interaccion: discord.Interaction) -> None:
         idioma = idioma_de(interaccion.guild_id)
         verificado, _ = codigos.cargar()
-        embed = discord.Embed.from_dict(
-            tarjetas.tarjeta_codigos(codigos.activos(), idioma, verificado)
-        )
-        await interaccion.response.send_message(embed=embed, ephemeral=True)
+        embeds = [
+            discord.Embed.from_dict(t)
+            for t in tarjetas.tarjetas_codigos(codigos.activos(), idioma, verificado)
+        ]
+        await interaccion.response.send_message(embeds=embeds, ephemeral=True)
 
     @arbol.command(name="codigo", description=COMANDOS["codigo"]["descripcion_es"])
     async def codigo_cmd(interaccion: discord.Interaction, codigo: str) -> None:

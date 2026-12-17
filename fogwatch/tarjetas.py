@@ -329,3 +329,16 @@ def tarjeta_meta(idioma: str) -> dict:
             "text": f"{i18n.texto(idioma, 'meta.verified')} {datos['verificado_el']}"
         },
     }
+
+
+def tarjetas_codigos(lista, idioma: str, verificado_el: str) -> list[dict]:
+    """Una tarjeta por código, cada una con su foto si tiene (Discord: máx. 10 embeds)."""
+    if not lista:
+        return [tarjeta_codigos(lista, idioma, verificado_el)]
+    cabecera = {
+        "title": i18n.texto(idioma, "codes.title"),
+        "description": i18n.texto(idioma, "codes.redeem"),
+        "color": COLOR_IDENTIDAD,
+        "footer": {"text": f"{i18n.texto(idioma, 'card.source')}: NightLight · {i18n.texto(idioma, 'codes.verified')} {verificado_el}"},
+    }
+    return [cabecera] + [tarjeta_codigo(c, idioma) for c in lista[:9]]
