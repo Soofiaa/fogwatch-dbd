@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es" id="html-root">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual de uso — Fogwatch DBD</title>
+<meta name="description" content="Manual de uso de Fogwatch DBD: configuración, parches, códigos, estadísticas de Steam, meta y fuentes.">
+<style>
+:root{--bg:#0d0d0f;--card:#151518;--red:#e5484d;--text:#f2f2f2;--muted:#9a9aa3;--border:#26262b}
+*{box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);margin:0;line-height:1.65}
+.top-bar{display:flex;justify-content:flex-end;gap:1rem;align-items:center;padding:1.2rem 2rem;max-width:1000px;margin:0 auto}
+.top-bar a{color:var(--muted);text-decoration:none;font-size:.9rem}.top-bar a:hover{color:var(--red)}
+.lang-switch{position:relative;display:flex;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:30px;width:90px;height:36px;cursor:pointer;user-select:none;padding:0 4px}
+.lang-option{flex:1;text-align:center;font-weight:bold;font-size:.85rem;z-index:2;color:var(--muted)}
+.lang-switch.en .lang-option[data-lang-opt="en"],.lang-switch.es .lang-option[data-lang-opt="es"]{color:#0d0d0f}
+.lang-slider{position:absolute;top:3px;left:3px;width:41px;height:28px;background:var(--red);border-radius:20px;transition:transform .3s;z-index:1}
+.lang-switch.en .lang-slider{transform:translateX(41px)}
+header{background:radial-gradient(circle at center,#1c1214 0%,#0d0d0f 75%);border-bottom:1px solid var(--border);padding:3rem 2rem 4rem;text-align:center}
+.logo{width:128px;height:128px;border-radius:50%;border:3px solid var(--red);margin-bottom:1.5rem;object-fit:cover;box-shadow:0 0 34px rgba(229,72,77,.35)}
+h1{font-size:2.6rem;margin:0 0 .5rem;color:#fff;letter-spacing:.18em;text-transform:uppercase}
+h1 .red{color:var(--red)}
+.subtitle{font-size:1.15rem;color:var(--muted);max-width:640px;margin:0 auto 1.2rem}
+.promise{font-family:Georgia,serif;font-style:italic;color:var(--red);font-size:1.2rem;margin-bottom:1.6rem}
+.chips span{display:inline-block;border:1px solid var(--border);border-radius:999px;padding:.25rem .9rem;font-size:.8rem;margin:.2rem;color:var(--muted)}
+.btn{display:inline-block;background:var(--red);color:#fff;padding:.9rem 2rem;border-radius:8px;text-decoration:none;font-weight:bold;margin:.6rem .3rem}
+.btn.disabled{background:#2a2a30;color:var(--muted);cursor:not-allowed}
+.btn.ghost{background:transparent;border:1px solid #3a3a42;color:var(--text)}
+main{max-width:1000px;margin:0 auto;padding:3rem 2rem}
+main.narrow{max-width:820px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.2rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.5rem}
+.card h3{margin-top:0;color:#fff}
+h2{letter-spacing:.08em;text-transform:uppercase;font-size:1.3rem;border-bottom:1px solid var(--border);padding-bottom:.5rem;margin-top:2.6rem}
+code{background:#0d0d0f;border:1px solid var(--border);border-radius:6px;padding:.1rem .45rem;color:var(--red);white-space:nowrap}
+.commands{line-height:2.2}
+table{width:100%;border-collapse:collapse;margin:1rem 0}
+th,td{border-bottom:1px solid var(--border);padding:.55rem .6rem;text-align:left;vertical-align:top}
+th{color:#fff}
+.note{background:#1c1214;border-left:4px solid var(--red);border-radius:6px;padding:1rem 1.2rem;margin:1.2rem 0}
+footer{border-top:1px solid var(--border);padding:2rem;text-align:center;color:var(--muted);font-size:.9rem}
+footer a{color:var(--red)}
+[data-lang="en"]{display:none}
+html[lang="en"] [data-lang="en"]{display:revert}
+html[lang="en"] [data-lang="es"]{display:none}
+</style>
+</head>
+<body>
+<div class="top-bar">
+<a href="manual.html" data-lang="es">Manual</a><a href="manual.html" data-lang="en">Manual</a>
+<a href="https://github.com/Soofiaa/fogwatch-dbd">GitHub</a>
+<div class="lang-switch es" id="lang-switch" role="button" aria-label="Cambiar idioma / Switch language"><div class="lang-slider"></div><div class="lang-option" data-lang-opt="es">ES</div><div class="lang-option" data-lang-opt="en">EN</div></div>
+</div>
+<header>
+<img class="logo" src="assets/avatar.svg" alt="Fogwatch DBD" style="width:88px;height:88px">
+<h1 style="font-size:1.9rem">Manual <span class="red">Fogwatch</span></h1>
+<p class="promise" data-lang="es">La niebla avisa. Fogwatch confirma.</p>
+<p class="promise" data-lang="en">The fog warns. Fogwatch confirms.</p>
+</header>
+<main class="narrow">
+<div data-lang="es">
+<h2>1 · Primeros pasos</h2>
+<p>Invita a Fogwatch DBD a tu servidor con el botón de la portada (disponible cuando el bot se haga público). Solo pide permisos mínimos: ver canales, enviar mensajes, insertar enlaces y usar comandos de barra diagonal. Nada de administrador.</p>
+<p>Al entrar, un administrador corre <code>/configurar</code> una vez y listo: Fogwatch empieza a avisar solo.</p>
+<h2>2 · Configurar tu servidor</h2>
+<p><code>/configurar</code> es solo para administradores. Todo es opcional; lo que no tocas conserva su valor:</p>
+<table>
+<tr><th>Opción</th><th>Qué hace</th></tr>
+<tr><td><code>idioma</code></td><td><code>es</code> español latinoamericano completo o <code>en</code> inglés. Toda la tarjeta cambia, incluidos los nombres del juego.</td></tr>
+<tr><td><code>canal</code></td><td>Canal donde llegan los avisos automáticos. Sin canal, no hay avisos.</td></tr>
+<tr><td><code>actualizaciones</code>, <code>eventos</code>, <code>codigos</code>, <code>estadisticas</code></td><td>Activa o apaga cada categoría de aviso.</td></tr>
+<tr><td><code>rol</code></td><td>Rol opcional a mencionar en los avisos. Nunca <code>@everyone</code> por defecto.</td></tr>
+</table>
+<p>Con <code>/probar</code> verificas que el canal y el idioma quedaron bien: llega una tarjeta de prueba.</p>
+<h2>3 · Parches y eventos</h2>
+<p><code>/parche</code> muestra la tarjeta detallada de la última actualización: balance, eventos, correcciones agrupadas por categoría y problemas conocidos, desde las notas oficiales de Behaviour en tu idioma. <code>/actualizacion</code> es la versión corta y <code>/eventos</code> lista los eventos vigentes.</p>
+<p>Fogwatch revisa las notas cada 30 minutos. Si sale un parche nuevo o Behaviour edita las notas, avisa una sola vez en tu canal — sin duplicados.</p>
+<h2>4 · Códigos</h2>
+<p><code>/codigos</code> lista los códigos activos ordenados por vencimiento. <code>/codigo</code> con el nombre muestra el detalle: recompensa, foto oficial cuando existe, vencimiento, fuente y cómo canjear (en el juego: Tienda → Canjear).</p>
+<p>Cuando aparece un código nuevo, Fogwatch lo anuncia una vez, y recuerda 48 h y 6 h antes de que venza.</p>
+<div class="note"><strong>Estados por dato:</strong> el código, la recompensa y el vencimiento pueden tener certezas distintas. <em>Confirmado</em> = publicado por Behaviour. <em>Reportado</em> = tracker comunitario confiable. <em>Sin confirmar</em> = circula sin fuente sólida. La tarjeta siempre dice cuál es cuál y de dónde salió.</div>
+<h2>5 · Estadísticas de jugador (Steam)</h2>
+<p><code>/vincular</code> con tu enlace de perfil, nombre personalizado o SteamID64. Tu perfil y los detalles de juego de Steam deben estar en público.</p>
+<p>Después, <code>/estadisticas</code> muestra tus escapes, escapes por escotilla, generadores y curaciones equivalentes, desenganches, sacrificios y Puntos de Sangre históricos, leídos en vivo de la API oficial de Steam. <code>/comparar</code> te pone lado a lado con otra persona vinculada.</p>
+<p>Honesto: las estadísticas automáticas son solo para Steam. PlayStation, Xbox y Epic no ofrecen una API equivalente.</p>
+<h2>6 · Meta del juego</h2>
+<p><code>/meta</code> muestra kill rates y datos generales separando lo oficial de Behaviour de lo comunitario, siempre con fuente, período y tamaño de muestra. Nunca se mezclan ni se muestra un porcentaje suelto.</p>
+<h2>7 · Fuentes y ayuda</h2>
+<p><code>/fuentes</code> explica de dónde sale cada dato y qué significa cada estado. <code>/ayuda</code> resume los comandos. Si alguien spamea comandos, Fogwatch responde «Calma: espera unos segundos» — es el límite de peticiones protegiendo el servicio.</p>
+<h2>Preguntas frecuentes</h2>
+<p><strong>¿Por qué no llegan avisos?</strong> Revisa que <code>/configurar</code> tenga canal elegido y la categoría activa, y que Fogwatch pueda ver y escribir en ese canal.</p>
+<p><strong>¿Por qué un código dice «reportado»?</strong> Porque Behaviour no lo publicó en un canal oficial que podamos verificar; viene de un tracker comunitario. Suele funcionar igual, pero Fogwatch no lo disfraza de confirmado.</p>
+<p><strong>¿Guarda mis mensajes?</strong> No. Solo configuración del servidor, tu vínculo de Steam si lo creas, y qué avisos ya envió. Detalle en <a href="privacy.html" style="color:var(--red)">Privacidad</a>.</p>
+</div>
+<div data-lang="en">
+<h2>1 · Getting started</h2>
+<p>Invite Fogwatch DBD to your server from the home page button (available once the bot goes public). It only asks for minimal permissions: view channels, send messages, embed links and use slash commands. No administrator.</p>
+<p>Once it's in, an administrator runs <code>/settings</code> once and Fogwatch starts announcing on its own.</p>
+<h2>2 · Configuring your server</h2>
+<p><code>/settings</code> is administrators only. Everything is optional; what you don't touch keeps its value:</p>
+<table>
+<tr><th>Option</th><th>What it does</th></tr>
+<tr><td><code>language</code></td><td><code>en</code> English or <code>es</code> full Latin American Spanish. The whole card changes, including in-game names.</td></tr>
+<tr><td><code>channel</code></td><td>Channel for automatic announcements. No channel, no announcements.</td></tr>
+<tr><td><code>updates</code>, <code>events</code>, <code>codes</code>, <code>statistics</code></td><td>Turn each announcement category on or off.</td></tr>
+<tr><td><code>role</code></td><td>Optional role to mention in announcements. Never <code>@everyone</code> by default.</td></tr>
+</table>
+<p>Use <code>/test</code> to verify channel and language: a test card arrives.</p>
+<h2>3 · Patches &amp; events</h2>
+<p><code>/patch</code> shows the detailed card for the latest update: balance, events, bug fixes grouped by category and known issues, from Behaviour's official notes in your language. <code>/update</code> is the short version and <code>/events</code> lists current events.</p>
+<p>Fogwatch checks the notes every 30 minutes. A new patch or an edit by Behaviour is announced once in your channel — no duplicates.</p>
+<h2>4 · Codes</h2>
+<p><code>/codes</code> lists active codes sorted by expiry. <code>/code</code> with a name shows the detail: reward, official photo when one exists, expiry, source and how to redeem (in game: Store → Redeem).</p>
+<p>New codes are announced once, with reminders 48 h and 6 h before expiry.</p>
+<div class="note"><strong>Per-field status:</strong> the code, the reward and the expiry can each have a different certainty. <em>Confirmed</em> = published by Behaviour. <em>Reported</em> = trusted community tracker. <em>Unconfirmed</em> = circulating without a solid source. The card always says which is which, and where it came from.</div>
+<h2>5 · Player statistics (Steam)</h2>
+<p><code>/link</code> with your profile URL, vanity name or SteamID64. Your Steam profile and game details must be public.</p>
+<p>Then <code>/statistics</code> shows your escapes, hatch escapes, equivalent generators and heals, unhooks, sacrifices and lifetime Bloodpoints, read live from Steam's official API. <code>/compare</code> puts you side by side with another linked player.</p>
+<p>Honest note: automatic statistics are Steam-only. PlayStation, Xbox and Epic offer no equivalent API.</p>
+<h2>6 · Game meta</h2>
+<p><code>/meta</code> shows kill rates and general data separating Behaviour's official figures from community ones, always with source, period and sample size. They are never mixed, and never shown as a bare percentage.</p>
+<h2>7 · Sources &amp; help</h2>
+<p><code>/sources</code> explains where each piece of data comes from and what each status means. <code>/help</code> summarizes the commands. If someone spams commands, Fogwatch replies "Easy: wait a few seconds" — that's rate limiting protecting the service.</p>
+<h2>FAQ</h2>
+<p><strong>Why no announcements?</strong> Check that <code>/settings</code> has a channel and the category enabled, and that Fogwatch can view and post in that channel.</p>
+<p><strong>Why does a code say "reported"?</strong> Because Behaviour didn't publish it on an official channel we can verify; it comes from a community tracker. It usually works anyway, but Fogwatch won't dress it up as confirmed.</p>
+<p><strong>Does it store my messages?</strong> No. Only server settings, your Steam link if you create one, and which announcements were sent. Details in <a href="privacy.html" style="color:var(--red)">Privacy</a>.</p>
+</div>
+</main>
+
+<footer>
+<p data-lang="es">Bot de comunidad, no afiliado a Behaviour Interactive. Dead by Daylight es marca de Behaviour Interactive Inc.</p>
+<p data-lang="en">Community bot, not affiliated with Behaviour Interactive. Dead by Daylight is a trademark of Behaviour Interactive Inc.</p>
+<p><a href="index.html" data-lang="es">Inicio</a><a href="index.html" data-lang="en">Home</a> · <a href="manual.html">Manual</a> · <a href="privacy.html" data-lang="es">Privacidad</a><a href="privacy.html" data-lang="en">Privacy</a> · <a href="terms.html" data-lang="es">Términos</a><a href="terms.html" data-lang="en">Terms</a> · <a href="https://github.com/Soofiaa/fogwatch-dbd">GitHub</a></p>
+</footer>
+<script>
+const sw=document.getElementById('lang-switch'),root=document.getElementById('html-root');
+sw.addEventListener('click',()=>{const en=root.lang!=='en';root.lang=en?'en':'es';sw.className='lang-switch '+(en?'en':'es');});
+</script>
+</body>
+</html>
