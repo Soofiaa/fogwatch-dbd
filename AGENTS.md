@@ -42,3 +42,7 @@ en `/ayuda` / `/help` y en el README, en ambos idiomas.
 - SQLite local (stdlib `sqlite3`) para configuración por servidor.
 - Textos en archivos de idioma `es.json` / `en.json` con paridad obligatoria.
 - Tests con `pytest`, sin necesitar token ni conexión a Discord.
+
+## Identidad del sitio (2026-12-17, pedido de Sofia)
+- El sitio de Fogwatch DBD tiene identidad propia en TODAS sus páginas (portada, manual, privacidad, términos): horror editorial negro/rojo/serif (variante C).
+- Athena conserva su identidad neón estadio. No copiar el diseño de un bot al otro; estructura similar sí, identidad visual no.
