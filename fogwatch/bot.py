@@ -270,10 +270,14 @@ def crear_bot(almacen: AlmacenConfig | None = None):
             lineas = [f"### {titulo}"] + [
                 f"`{c.codigo}` · {c.recompensa(idioma)} · {c.vence or '—'}" for c in grupo
             ]
-            vista.add_item(discord.ui.TextDisplay("\n".join(lineas)))
             fotos = [c for c in grupo if c.imagen]
-            if grupo is sangre:
-                fotos = fotos[:1]  # un solo ícono de Puntos de Sangre
+            if grupo is sangre and fotos:
+                # Ícono chico al lado del texto, no galería grande.
+                seccion = discord.ui.Section(accessory=discord.ui.Thumbnail(fotos[0].imagen))
+                seccion.add_item(discord.ui.TextDisplay("\n".join(lineas)))
+                vista.add_item(seccion)
+                continue
+            vista.add_item(discord.ui.TextDisplay("\n".join(lineas)))
             if fotos:
                 galeria = discord.ui.MediaGallery()
                 for c in fotos[:10]:
