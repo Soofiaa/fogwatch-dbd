@@ -1,60 +1,59 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fogwatch DBD — Privacidad / Privacy</title><style>
-*{box-sizing:border-box} body{margin:0;font-family:var(--font);color:var(--text);background:var(--grad);min-height:100vh}
-main{max-width:880px;margin:0 auto;padding:20px 18px 40px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
-.top nav a{color:var(--text);text-decoration:none;font-weight:600;margin-right:14px;font-size:14px}
-.lang button{border:1px solid var(--border);background:#fff;border-radius:99px;padding:5px 12px;cursor:pointer;font-weight:700;color:var(--muted)}
-.lang button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-[data-lang="en"]{display:none!important} body.en [data-lang="es"]{display:none!important} body.en [data-lang="en"]{display:revert!important}
-.card{background:#fff;border-radius:20px;box-shadow:0 12px 34px rgba(30,20,40,.10);padding:34px 26px;text-align:center;margin-bottom:18px}
-.logo{width:96px;height:96px;border-radius:50%;object-fit:cover}
-h1{font-family:var(--font-title);font-size:40px;margin:14px 0 6px} h2{font-family:var(--font-title);font-size:24px;margin:26px 0 12px}
-.frase{color:var(--muted);font-size:17px;max-width:560px;margin:8px auto}
-.chips{margin:14px 0}.chip{display:inline-block;border:1px solid var(--border);background:#fff;border-radius:99px;padding:5px 12px;margin:3px;font-size:13px;font-weight:600}
-.invite{display:inline-block;background:var(--accent);color:var(--on-accent);text-decoration:none;font-weight:800;padding:13px 28px;border-radius:99px;margin-top:10px}
-.links{margin-top:14px}.links a{color:var(--accent);font-weight:700;text-decoration:none;margin:0 8px}
-.mods{display:grid;grid-template-columns:1fr 1fr;gap:14px} @media(max-width:640px){.mods{grid-template-columns:1fr}}
-.mod{background:#fff;border-radius:16px;box-shadow:0 6px 20px rgba(30,20,40,.07);padding:20px}
-.mod h3{margin:0 0 6px;font-size:17px}.mod p{color:var(--muted);margin:0 0 10px;line-height:1.5}
-code{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:2px 7px;font-size:13px}
-.cmds{display:grid;grid-template-columns:1fr 1fr;gap:12px} @media(max-width:640px){.cmds{grid-template-columns:1fr}}
-.cmd{background:#fff;border-radius:14px;box-shadow:0 4px 16px rgba(30,20,40,.06);padding:14px 16px}
-.cmd p{color:var(--muted);margin:6px 0 0;line-height:1.45}
-.promise{background:#fff;border-left:5px solid var(--accent);border-radius:14px;padding:18px 20px;box-shadow:0 6px 20px rgba(30,20,40,.07);line-height:1.55}
-.prose{background:#fff;border-radius:20px;box-shadow:0 12px 34px rgba(30,20,40,.10);padding:30px 28px;line-height:1.65}
-.prose h1{font-size:32px}.prose h2{font-size:21px}
-footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px;line-height:1.8}
-footer a{color:var(--accent);text-decoration:none;font-weight:600}
-:root{--bg:#f7f3ee;--grad:linear-gradient(160deg,#f3e2e2,#f7f3ee);--text:#241d1d;--muted:#6b5f5a;--accent:#c92a30;--on-accent:#fff;--border:#e5d9d2;--font:system-ui,sans-serif;--font-title:Georgia,serif}body{background:#0B0A10!important;color:#ECE8F2!important}
-.card,.hero,main{background:#14121C!important;color:#ECE8F2!important}
-h1,h2,h3{color:#ECE8F2!important} a{color:#D8404A}
-.invite{background:#D8404A!important;color:#0B0A10!important}
-.ghost{border-color:#D8404A!important;color:#D8404A!important;background:transparent!important}
-.cmd,.step,.module{background:#14121C!important;color:#ECE8F2!important}</style></head><body><main><div class="top" style="justify-content:flex-end"><div class="lang"><button data-l="es" onclick="setLang('es')">ES</button> <button data-l="en" onclick="setLang('en')">EN</button></div></div><div class="prose">
-<main>
-<h1>Privacidad — Fogwatch DBD</h1>
-<p class="muted">Última actualización: 17 de diciembre de 2026 · <a href="#en">English below</a></p>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fogwatch DBD — Privacidad / Privacy</title>
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0B0A10">
+<link rel="icon" href="assets/avatar.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="doc.css">
+</head>
+<body data-title-es="Fogwatch DBD — Privacidad / Privacy" data-title-en="Fogwatch DBD — Privacy">
+<header>
+<div class="wrap bar">
+<a class="brand" href="index.html" style="text-decoration:none;color:inherit"><img src="assets/avatar.svg" width="48" height="48" alt=""><span>Fogwatch <em>DBD</em></span></a>
+<nav>
+<a href="index.html"><span data-lang="es">Inicio</span><span data-lang="en">Home</span></a><a href="manual.html"><span data-lang="es">Manual</span><span data-lang="en">Manual</span></a><a href="privacy.html" aria-current="page"><span data-lang="es">Privacidad</span><span data-lang="en">Privacy</span></a><a href="terms.html"><span data-lang="es">Términos</span><span data-lang="en">Terms</span></a>
+<div class="lang" role="group" aria-label="Idioma / Language">
+<button type="button" data-set="es" aria-pressed="true">ES</button>
+<button type="button" data-set="en" aria-pressed="false">EN</button>
+</div>
+</nav>
+</div>
+</header>
+<main class="doc-wrap">
+<article class="doc">
+<div data-lang="es"><h1>Privacidad — Fogwatch DBD</h1>
+<p class="muted">Última actualización: 17 de diciembre de 2026</p>
 <p>Fogwatch DBD es un bot de comunidad para Discord, no afiliado a Behaviour Interactive. Guarda solo lo mínimo para funcionar:</p>
 <ul>
 <li><strong>Configuración por servidor:</strong> ID del servidor, idioma elegido, canal de avisos, categorías activas y rol opcional a mencionar.</li>
 <li><strong>Vínculo de Steam (opcional):</strong> si usas <code>/vincular</code>, se guarda tu ID de Discord junto a tu SteamID64 para mostrar tus estadísticas cuando las pides. Las estadísticas se leen en el momento desde la API oficial de Steam y no se almacenan.</li>
 <li><strong>Registro de avisos:</strong> qué anuncios ya se enviaron a cada servidor, para no duplicarlos.</li>
 </ul>
-<p>No se leen ni guardan mensajes, no se venden datos y no hay rastreo publicitario. Al expulsar el bot de un servidor, los ajustes de ese servidor se borran de inmediato. Para borrar tu vínculo de Steam o la configuración de tu servidor, contacta a la mantenedora desde el <a href="https://github.com/Soofiaa/fogwatch-dbd">repositorio en GitHub</a>.</p>
-
-<h1 id="en">Privacy — Fogwatch DBD</h1>
+<p>No se leen ni guardan mensajes, no se venden datos y no hay rastreo publicitario. Al expulsar el bot de un servidor, los ajustes de ese servidor se borran de inmediato. Para borrar tu vínculo de Steam o la configuración de tu servidor, contacta a la mantenedora desde el <a href="https://github.com/Soofiaa/fogwatch-dbd">repositorio en GitHub</a>.</p></div>
+<div data-lang="en"><h1>Privacy — Fogwatch DBD</h1>
 <p class="muted">Last updated: December 17, 2026</p>
 <p>Fogwatch DBD is a community Discord bot, not affiliated with Behaviour Interactive. It stores only the minimum needed to work:</p>
 <ul>
 <li><strong>Per-server settings:</strong> server ID, chosen language, announcement channel, enabled categories and optional mention role.</li>
-<li><strong>Steam link (optional):</strong> if you use <code>/link</code>, your Discord ID is stored with your SteamID64 to show your statistics when you ask. Statistics are read live from Steam's official API and are not stored.</li>
+<li><strong>Steam link (optional):</strong> if you use <code>/vincular</code>, your Discord ID is stored with your SteamID64 to show your statistics when you ask. Statistics are read live from Steam's official API and are not stored.</li>
 <li><strong>Announcement log:</strong> which announcements were already sent to each server, to avoid duplicates.</li>
 </ul>
-<p>No messages are read or stored, no data is sold, and there is no advertising tracking. When the bot is removed from a server, that server's settings are deleted immediately. To delete your Steam link or your server's settings, contact the maintainer via the <a href="https://github.com/Soofiaa/fogwatch-dbd">GitHub repository</a>.</p>
-<p><a href="index.html">← Fogwatch DBD</a></p>
+<p>No messages are read or stored, no data is sold, and there is no advertising tracking. When the bot is removed from a server, that server's settings are deleted immediately. To delete your Steam link or your server's settings, contact the maintainer via the <a href="https://github.com/Soofiaa/fogwatch-dbd">GitHub repository</a>.</p></div>
+</article>
 </main>
-</div><footer><span data-lang="es">Bot de comunidad, no afiliado a Behaviour Interactive.</span><span data-lang="en">Community bot, not affiliated with Behaviour Interactive.</span><br><a href="privacy.html"><span data-lang="es">Privacidad</span><span data-lang="en">Privacy</span></a> · <a href="terms.html"><span data-lang="es">Términos</span><span data-lang="en">Terms</span></a></footer></main><script>
-function setLang(l){document.body.classList.toggle('en',l==='en');document.documentElement.lang=l;document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));try{localStorage.setItem('lang',l)}catch(e){}}
-setLang((()=>{try{return localStorage.getItem('lang')||'es'}catch(e){return 'es'}})());
-</script></body></html>
+<footer>
+<div class="wrap">
+<span data-lang="es">Bot de comunidad, no afiliado a Behaviour Interactive.</span><span data-lang="en">Community bot, not affiliated with Behaviour Interactive.</span>
+<span><a href="privacy.html"><span data-lang="es">Privacidad</span><span data-lang="en">Privacy</span></a> · <a href="terms.html"><span data-lang="es">Términos</span><span data-lang="en">Terms</span></a></span>
+</div>
+</footer>
+<script src="doc.js" defer></script>
+</body>
+</html>
