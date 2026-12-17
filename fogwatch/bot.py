@@ -210,7 +210,7 @@ def crear_bot(almacen: AlmacenConfig | None = None):
         guardado = _cache_parches.get(idioma)
         if guardado and _time.monotonic() - guardado[0] < 600:
             return guardado[1]
-        lista = await _obtener_parches(idioma)
+        lista = await asyncio.to_thread(parches.obtener_parches, 5, idioma)
         _cache_parches[idioma] = (_time.monotonic(), lista)
         return lista
 
