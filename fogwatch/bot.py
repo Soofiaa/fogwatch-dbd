@@ -257,18 +257,29 @@ def crear_bot(almacen: AlmacenConfig | None = None):
         verificado, _ = codigos.cargar()
         activos = codigos.activos()
         vista = discord.ui.LayoutView(timeout=None)
-        lineas = [f"## {i18n.texto(idioma, 'codes.title')}", i18n.texto(idioma, "codes.redeem"), ""]
-        for c in activos:
-            vence = c.vence or "—"
-            lineas.append(f"`{c.codigo}` · {c.recompensa(idioma)} · {vence}")
-        lineas += ["", f"{i18n.texto(idioma, 'card.source')}: NightLight · {i18n.texto(idioma, 'codes.verified')} {verificado}"]
-        vista.add_item(discord.ui.TextDisplay("\n".join(lineas)))
-        fotos = [c for c in activos if c.imagen]
-        if fotos:
-            galeria = discord.ui.MediaGallery()
-            for c in fotos[:10]:
-                galeria.add_item(media=c.imagen, description=c.codigo)
-            vista.add_item(galeria)
+        sangre = [c for c in activos if "blood" in (c.recompensa_en or "").lower() or "sangre" in (c.recompensa_es or "").lower()]
+        otros = [c for c in activos if c not in sangre]
+        cabecera = [f"## {i18n.texto(idioma, 'codes.title')}", i18n.texto(idioma, "codes.redeem")]
+        vista.add_item(discord.ui.TextDisplay("\n".join(cabecera)))
+        for titulo, grupo in (
+            ("🩸 Puntos de Sangre" if idioma == "es" else "🩸 Bloodpoints", sangre),
+            ("🎁 Recompensas" if idioma == "es" else "🎁 Rewards", otros),
+        ):
+            if not grupo:
+                continue
+            lineas = [f"### {titulo}"] + [
+                f"`{c.codigo}` · {c.recompensa(idioma)} · {c.vence or '—'}" for c in grupo
+            ]
+            vista.add_item(discord.ui.TextDisplay("\n".join(lineas)))
+            fotos = [c for c in grupo if c.imagen]
+            if fotos:
+                galeria = discord.ui.MediaGallery()
+                for c in fotos[:10]:
+                    galeria.add_item(media=c.imagen, description=c.codigo)
+                vista.add_item(galeria)
+        vista.add_item(discord.ui.TextDisplay(
+            f"{i18n.texto(idioma, 'card.source')}: NightLight · {i18n.texto(idioma, 'codes.verified')} {verificado}"
+        ))
         await interaccion.response.send_message(view=vista, ephemeral=not visible)
 
     @arbol.command(name="codigo", description=COMANDOS["codigo"]["descripcion_es"])
