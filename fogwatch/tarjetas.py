@@ -341,4 +341,4 @@ def tarjetas_codigos(lista, idioma: str, verificado_el: str) -> list[dict]:
         "color": COLOR_IDENTIDAD,
         "footer": {"text": f"{i18n.texto(idioma, 'card.source')}: NightLight · {i18n.texto(idioma, 'codes.verified')} {verificado_el}"},
     }
-    return [cabecera] + [tarjeta_codigo(c, idioma, foto="thumbnail") for c in lista[:9]]
+    return [cabecera] + [tarjeta_codigo(c, idioma) for c in lista[:9]]
