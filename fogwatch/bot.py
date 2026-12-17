@@ -427,10 +427,28 @@ def crear_bot(almacen: AlmacenConfig | None = None):
                 await arbol.sync(guild=guild)
             arbol.clear_commands(guild=None)
             await arbol.sync()
-        print(f"Fogwatch DBD conectado como {cliente.user}")
+        print(f"Fogwatch DBD conectado como {cliente.user}", flush=True)
         if not getattr(cliente, "_vigilancia_parches", False):
             cliente._vigilancia_parches = True
             asyncio.create_task(_vigilar_parches())
+            asyncio.create_task(_latido())
+
+    async def _latido() -> None:
+        """Healthcheck real: escribe «sigo vivo» solo si Discord responde.
+
+        Docker revisa la antigüedad del archivo; si el bot se pega o se
+        desconecta, el archivo envejece y Kuma marca caído aunque el
+        contenedor siga corriendo.
+        """
+        ruta = os.environ.get("FOGWATCH_LATIDO", "/tmp/fogwatch-vivo")
+        while True:
+            try:
+                if cliente.is_ready() and not cliente.is_closed():
+                    with open(ruta, "w", encoding="utf-8") as archivo:
+                        archivo.write("vivo")
+            except Exception:
+                pass
+            await asyncio.sleep(30)
 
     async def _vigilar_parches() -> None:
         """Cada 30 min: parche nuevo o editado se anuncia una sola vez."""
