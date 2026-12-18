@@ -453,6 +453,11 @@ def crear_bot(almacen: AlmacenConfig | None = None):
         if os.environ.get("FOGWATCH_PUBLIC", "").strip() == "1":
             # Lanzamiento público: comandos globales para todos los
             # servidores. La propagación puede tardar hasta una hora.
+            # Limpiar los comandos por servidor de la etapa de pruebas:
+            # si quedan, cada comando aparece dos veces en ese servidor.
+            for guild in cliente.guilds:
+                arbol.clear_commands(guild=guild)
+                await arbol.sync(guild=guild)
             await arbol.sync()
         else:
             # Pruebas: sincronización por servidor, aparece al instante.
