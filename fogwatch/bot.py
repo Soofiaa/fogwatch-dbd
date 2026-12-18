@@ -448,6 +448,13 @@ def crear_bot(almacen: AlmacenConfig | None = None):
         borrar_servidor(almacen, guild.id)
 
     async def on_ready() -> None:
+        # Latido y vigilancia primero: si la sincronización de comandos
+        # se demora (límite de Discord), el bot igual se reporta sano.
+        if not getattr(cliente, "_vigilancia_parches", False):
+            cliente._vigilancia_parches = True
+            asyncio.create_task(_vigilar_parches())
+            asyncio.create_task(_latido())
+        print(f"Fogwatch DBD conectado como {cliente.user}", flush=True)
         # Sincronización por servidor: los comandos aparecen al instante.
         # La sincronización global de Discord puede tardar hasta una hora.
         if os.environ.get("FOGWATCH_PUBLIC", "").strip() == "1":
@@ -455,10 +462,14 @@ def crear_bot(almacen: AlmacenConfig | None = None):
             # servidores. La propagación puede tardar hasta una hora.
             # Limpiar los comandos por servidor de la etapa de pruebas:
             # si quedan, cada comando aparece dos veces en ese servidor.
-            for guild in cliente.guilds:
-                arbol.clear_commands(guild=guild)
-                await arbol.sync(guild=guild)
-            await arbol.sync()
+            try:
+                for guild in cliente.guilds:
+                    arbol.clear_commands(guild=guild)
+                    await asyncio.wait_for(arbol.sync(guild=guild), timeout=30)
+                await asyncio.wait_for(arbol.sync(), timeout=30)
+                print("Comandos sincronizados (globales, sin duplicados)", flush=True)
+            except Exception as error:
+                print(f"Sincronización de comandos: {error}", flush=True)
         else:
             # Pruebas: sincronización por servidor, aparece al instante.
             for guild in cliente.guilds:
@@ -466,11 +477,7 @@ def crear_bot(almacen: AlmacenConfig | None = None):
                 await arbol.sync(guild=guild)
             arbol.clear_commands(guild=None)
             await arbol.sync()
-        print(f"Fogwatch DBD conectado como {cliente.user}", flush=True)
-        if not getattr(cliente, "_vigilancia_parches", False):
-            cliente._vigilancia_parches = True
-            asyncio.create_task(_vigilar_parches())
-            asyncio.create_task(_latido())
+
 
     async def _latido() -> None:
         """Healthcheck real: escribe «sigo vivo» solo si Discord responde.
