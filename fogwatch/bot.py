@@ -447,6 +447,7 @@ def crear_bot(almacen: AlmacenConfig | None = None):
     async def on_guild_remove(guild: discord.Guild) -> None:
         borrar_servidor(almacen, guild.id)
 
+    @cliente.event
     async def on_ready() -> None:
         # Latido y vigilancia primero: si la sincronización de comandos
         # se demora (límite de Discord), el bot igual se reporta sano.
