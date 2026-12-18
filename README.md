@@ -26,7 +26,7 @@ diagonal. Sin `@everyone` por defecto y sin duplicados.
 
 - **Parches y eventos**: vigila cada 30 minutos las notas oficiales de
   Behaviour y anuncia parche nuevo o notas editadas una sola vez por
-  servidor, en su idioma (español latinoamericano completo o inglés).
+  servidor, en su idioma (español latinoamericano completo o inglés). Si un servidor activa solo la categoría de eventos, recibe la tarjeta de eventos como aviso propio.
 - **Códigos con foto**: códigos activos con su imagen, separados en
   Puntos de Sangre y Recompensas, con vencimiento, fuente y estado por
   dato. Los códigos que Behaviour publica en su Bluesky oficial se
@@ -110,3 +110,7 @@ Los tests corren sin token y sin red.
 Fases 0 a 4 cerradas y lanzamiento público hecho el 17-12-2026: bot
 público, corriendo 24/7 con reinicio automático, monitor de salud y
 sitio con manual en español e inglés.
+
+## Licencia
+
+MIT. Ver [LICENSE](LICENSE).

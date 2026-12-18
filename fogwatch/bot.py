@@ -444,7 +444,6 @@ def crear_bot(almacen: AlmacenConfig | None = None):
         await interaccion.response.send_message(mensaje, ephemeral=True)
 
     @cliente.event
-    @cliente.event
     async def on_guild_remove(guild: discord.Guild) -> None:
         borrar_servidor(almacen, guild.id)
 
@@ -500,9 +499,24 @@ def crear_bot(almacen: AlmacenConfig | None = None):
                         config = almacen.obtener(guild.id)
                         if config.canal_id is None:
                             continue
+                        parche_local = por_idioma.get(config.idioma, actual)
+                        # Eventos: aviso propio si la categoría está activa
+                        # y la de actualizaciones no (si ambas, van en la
+                        # tarjeta del parche y no se duplican).
+                        if "events" in config.categorias and "updates" not in config.categorias:
+                            clave_ev = f"{parche_local.clave}:events:{config.idioma}"
+                            canal_ev = cliente.get_channel(config.canal_id)
+                            if canal_ev is not None and not aviso_ya_enviado(almacen, guild.id, clave_ev):
+                                embed_ev = discord.Embed.from_dict(
+                                    tarjetas.tarjeta_eventos(parche_local, config.idioma)
+                                )
+                                if embed_ev.description:
+                                    contenido_ev = f"<@&{config.rol_id}>" if config.rol_id else None
+                                    await canal_ev.send(content=contenido_ev, embed=embed_ev)
+                                    registrar_aviso(almacen, guild.id, clave_ev)
+                            continue
                         if "updates" not in config.categorias:
                             continue
-                        parche_local = por_idioma.get(config.idioma, actual)
                         clave_local = f"{parche_local.clave}:{config.idioma}"
                         if aviso_ya_enviado(almacen, guild.id, clave_local):
                             continue
