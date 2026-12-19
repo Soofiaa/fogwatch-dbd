@@ -54,11 +54,11 @@
       chips: ['ES / EN', 'Alerts with sources', 'Codes with photos'],
       cats: { cod: 'Codes', ofi: 'Official', ply: 'Player', dat: 'Data and trust', srv: 'Server' },
       cmds: {
-        cod: [['/codigos', 'All active codes with their photos.'], ['/codigo', 'A single code, with a large photo and the status of each detail.']],
-        ofi: [['/actualizacion', 'The latest official update, in your language.'], ['/parche', 'Detailed patch notes: balance, fixes and known issues.'], ['/eventos', 'Active and upcoming events.']],
-        ply: [['/vincular', 'Link your Steam profile.'], ['/estadisticas', 'Your Steam stats.'], ['/comparar', 'Compare your stats with another linked person.']],
-        dat: [['/meta', 'Game stats with source, period and sample.'], ['/fuentes', 'Where the data comes from and what confirmed means.']],
-        srv: [['/configurar', 'Language, channel and alert categories for the server.'], ['/ayuda', 'What Fogwatch does and how to get started.']]
+        cod: [['/codes', 'All active codes with their photos.'], ['/code', 'A single code, with a large photo and the status of each detail.']],
+        ofi: [['/update', 'The latest official update, in your language.'], ['/patch', 'Detailed patch notes: balance, fixes and known issues.'], ['/events', 'Active and upcoming events.']],
+        ply: [['/link', 'Link your Steam profile.'], ['/statistics', 'Your Steam stats.'], ['/compare', 'Compare your stats with another linked person.']],
+        dat: [['/meta', 'Game stats with source, period and sample.'], ['/sources', 'Where the data comes from and what confirmed means.']],
+        srv: [['/settings', 'Language, channel and alert categories for the server.'], ['/help', 'What Fogwatch does and how to get started.']]
       }
     }
   };
