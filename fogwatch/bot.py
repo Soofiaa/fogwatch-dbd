@@ -429,29 +429,7 @@ def crear_bot(almacen: AlmacenConfig | None = None):
         # el primero donde pueda escribir. Bilingüe, español primero
         # porque es el idioma por defecto del servidor.
         mensaje = (
-            "🌫️ **¡Hola! Soy Fogwatch DBD.**\n\n"
-            "Bot en **español** e **inglés**: códigos, parches, eventos y "
-            "estadísticas de Dead by Daylight, siempre con fuente. El idioma "
-            "predeterminado del servidor es **español**.\n"
-            "⚙️ **Cómo configurarlo** (un administrador, una sola vez):\n"
-            "1. `/configurar` y elige **idioma** y **canal** de avisos.\n"
-            "2. En el mismo comando, activa las **categorías** que quieras "
-            "(actualizaciones, eventos, códigos) y un **rol** a mencionar si quieres.\n"
-            "3. Listo: los avisos llegan solos a ese canal.\n"
-            "Consultar (`/codigos`, `/parche`…) es privado por defecto; con "
-            "`visible: verdadero` queda público en el canal.\n"
-            "🌐 Sitio y manual: https://soofiaa.github.io/fogwatch-dbd/\n\n"
-            "**Hi! I am Fogwatch DBD.** I speak **English** and **Spanish**: "
-            "Dead by Daylight codes, patches, events and stats, always with a "
-            "source. The default server language is **Spanish**.\n"
-            "⚙️ **How to set it up** (an administrator, just once):\n"
-            "1. `/configurar` and pick the **language** and announcement **channel**.\n"
-            "2. In the same command, turn on the **categories** you want "
-            "(updates, events, codes) and an optional **role** to mention.\n"
-            "3. Done: announcements arrive in that channel on their own.\n"
-            "Lookups (`/codigos`, `/parche`…) are private by default; with "
-            "`visible: true` they become public in the channel.\n"
-            "🌐 Website and manual: https://soofiaa.github.io/fogwatch-dbd/"
+            '🌫️ **¡Hola! Soy Fogwatch DBD** 👋\n\nEstoy aquí para avisarles de **Dead by Daylight** sin que tengan que andar buscando: códigos de recompensas, cambios del juego y eventos. Todo lo que aviso dice de dónde salió la información.\n\n**Para dejarme funcionando** (lo hace una persona administradora, una sola vez, toma un minuto):\n1. Escribe `/configurar` en cualquier canal y aprieta Enter.\n2. Elige el **idioma** (parte en español) y el **canal** donde quieres que lleguen mis avisos, por ejemplo #avisos.\n3. Ahí mismo puedes prender o apagar qué avisos quieres recibir: códigos, cambios del juego y eventos. Si quieres, también puedes elegir un grupo de personas (un rol) para que les llegue una notificación cuando avise algo. Es opcional.\nY listo, no hay que hacer nada más: cuando haya novedades, las publico solo en ese canal.\n\n**Para preguntarme algo**, escribe `/` y elige un comando, por ejemplo `/codigos` para ver los códigos activos. La respuesta la ves solo tú; si quieres que la vea todo el canal, elige la opción `visible` y ponla en verdadero.\n¿Dudas? Escribe `/ayuda`, o mira mi página: https://soofiaa.github.io/fogwatch-dbd/\n\n**Hi! I am Fogwatch DBD** 👋\n\nI am here to keep you posted about **Dead by Daylight** so you do not have to go looking: reward codes, game changes and events. Everything I announce says where the information came from.\n\n**To get me working** (an administrator does this once, it takes a minute):\n1. Type `/configurar` in any channel and press Enter.\n2. Pick the **language** (it starts in Spanish) and the **channel** where you want my announcements, for example #announcements.\n3. In that same command you can turn on or off which announcements you want: codes, game changes and events. If you like, you can also pick a group of people (a role) to get a notification when I announce something. That part is optional.\nAnd that is it, nothing else to do: when there is news, I post it in that channel on my own.\n\n**To ask me something**, type `/` and pick a command, for example `/codigos` to see the active codes. Only you see the answer; if you want the whole channel to see it, set the `visible` option to true.\nQuestions? Type `/ayuda`, or visit my page: https://soofiaa.github.io/fogwatch-dbd/'
         )
         try:
             canal = guild.system_channel
