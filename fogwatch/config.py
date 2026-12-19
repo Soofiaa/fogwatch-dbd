@@ -155,3 +155,32 @@ def borrar_servidor(almacen: AlmacenConfig, guild_id: int) -> None:
     almacen._db.execute("DELETE FROM servidores WHERE guild_id = ?", (guild_id,))
     almacen._db.execute("DELETE FROM avisos WHERE guild_id = ?", (guild_id,))
     almacen._db.commit()
+
+
+# --- Mensaje de bienvenida enviado (para borrarlo al re-presentarse) ---
+def _crear_tabla_bienvenida(almacen: AlmacenConfig) -> None:
+    almacen._db.execute(
+        """CREATE TABLE IF NOT EXISTS bienvenida_mensajes (
+            guild_id INTEGER PRIMARY KEY,
+            canal_id INTEGER NOT NULL,
+            mensaje_id INTEGER NOT NULL
+        )"""
+    )
+    almacen._db.commit()
+
+
+def guardar_bienvenida(almacen, guild_id, canal_id, mensaje_id) -> None:
+    _crear_tabla_bienvenida(almacen)
+    almacen._db.execute(
+        "INSERT INTO bienvenida_mensajes VALUES (?,?,?) "
+        "ON CONFLICT(guild_id) DO UPDATE SET canal_id=excluded.canal_id, mensaje_id=excluded.mensaje_id",
+        (guild_id, canal_id, mensaje_id))
+    almacen._db.commit()
+
+
+def obtener_bienvenida(almacen, guild_id):
+    _crear_tabla_bienvenida(almacen)
+    fila = almacen._db.execute(
+        "SELECT canal_id, mensaje_id FROM bienvenida_mensajes WHERE guild_id=?",
+        (guild_id,)).fetchone()
+    return fila if fila else None

@@ -25,6 +25,8 @@ from .config import (
     aviso_ya_enviado,
     borrar_servidor,
     registrar_aviso,
+    guardar_bienvenida,
+    obtener_bienvenida,
 )
 
 # Nombre y descripción de cada comando en ambos idiomas: Discord muestra
@@ -542,8 +544,35 @@ def crear_bot(almacen: AlmacenConfig | None = None):
                     (c for c in guild.text_channels
                      if c.permissions_for(guild.me).send_messages), None)
             if canal is not None:
-                await canal.send(mensaje, view=Bienvenida())
+                # Borrar bienvenidas anteriores propias en este canal:
+                # primero la guardada por ID, luego búsqueda en historial.
+                borradas = 0
+                guardada = obtener_bienvenida(almacen, guild.id)
+                if guardada and guardada[0] == canal.id:
+                    try:
+                        anterior = await canal.fetch_message(guardada[1])
+                        await anterior.delete(); borradas += 1
+                    except Exception:
+                        pass
+                try:
+                    async for m in canal.history(limit=100):
+                        if m.author.id != cliente.user.id:
+                            continue
+                        texto = m.content or ""
+                        ids = [c.custom_id for fila in m.components for c in fila.children]
+                        if ("Soy Fogwatch DBD" in texto or "I am Fogwatch DBD" in texto
+                                or "fogwatch_configurar" in ids):
+                            try:
+                                await m.delete(); borradas += 1
+                            except Exception:
+                                pass
+                except Exception as error:
+                    print(f"Bienvenida {guild.name}: no pude revisar historial: {error}", flush=True)
+                print(f"Bienvenida {guild.name}: anteriores borradas={borradas}", flush=True)
+                enviada = await canal.send(mensaje, view=Bienvenida())
+                guardar_bienvenida(almacen, guild.id, canal.id, enviada.id)
                 registrar_aviso(almacen, guild.id, "bienvenida")
+                print(f"Bienvenida {guild.name}: nueva enviada id={enviada.id}", flush=True)
         except Exception as error:
             print(f"No pude enviar la bienvenida: {error}", flush=True)
 
