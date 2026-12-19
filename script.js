@@ -26,7 +26,7 @@
       cmds: {
         cod: [['/codigos', 'Todos los códigos activos con sus fotos.'], ['/codigo', 'Un código puntual, con foto grande y estado de cada dato.']],
         ofi: [['/actualizacion', 'La última actualización oficial, en tu idioma.'], ['/parche', 'Notas de parche con detalle: balance, correcciones y problemas conocidos.'], ['/eventos', 'Eventos activos y próximos.']],
-        ply: [['/vincular', 'Vincula tu perfil de Steam.'], ['/estadisticas', 'Tus estadísticas de Steam.'], ['/comparar', 'Compara tus estadísticas con otra persona vinculada.']],
+        ply: [['/vincular', 'Vincula tu perfil de Steam.'], ['/datos', 'Tus datos de Steam.'], ['/comparar', 'Compara tus datos con otra persona vinculada.']],
         dat: [['/meta', 'Estadísticas del juego con fuente, período y muestra.'], ['/fuentes', 'De dónde salen los datos y qué significa confirmado.']],
         srv: [['/configurar', 'Idioma, canal y categorías de aviso del servidor.'], ['/ayuda', 'Qué hace Fogwatch y cómo partir.']]
       }
@@ -56,7 +56,7 @@
       cmds: {
         cod: [['/codes', 'All active codes with their photos.'], ['/code', 'A single code, with a large photo and the status of each detail.']],
         ofi: [['/update', 'The latest official update, in your language.'], ['/patch', 'Detailed patch notes: balance, fixes and known issues.'], ['/events', 'Active and upcoming events.']],
-        ply: [['/link', 'Link your Steam profile.'], ['/statistics', 'Your Steam stats.'], ['/compare', 'Compare your stats with another linked person.']],
+        ply: [['/link', 'Link your Steam profile.'], ['/stats', 'Your Steam stats.'], ['/compare', 'Compare your stats with another linked person.']],
         dat: [['/meta', 'Game stats with source, period and sample.'], ['/sources', 'Where the data comes from and what confirmed means.']],
         srv: [['/settings', 'Language, channel and alert categories for the server.'], ['/help', 'What Fogwatch does and how to get started.']]
       }

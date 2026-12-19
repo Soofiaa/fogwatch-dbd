@@ -38,7 +38,7 @@ diagonal. Sin `@everyone` por defecto y sin duplicados.
   las comunitarias, siempre con fuente, período y tamaño de muestra.
 - **Límite de peticiones** anti-spam y caché, para que no se caiga.
 
-## Comandos (13)
+## Comandos (12)
 
 | Español | English | Qué hace |
 |---|---|---|
@@ -51,7 +51,7 @@ diagonal. Sin `@everyone` por defecto y sin duplicados.
 | `/codigos` | `/codes` | Códigos activos con foto, en un solo mensaje |
 | `/codigo` | `/code` | Detalle de un código: recompensa, vencimiento, fuente |
 | `/vincular` | `/link` | Vincula tu perfil de Steam |
-| `/estadisticas` | `/statistics` | Tus estadísticas (o las de otra persona vinculada) |
+| `/datos` | `/stats` | Tus datos de Steam (o los de otra persona vinculada) |
 | `/comparar` | `/compare` | Compara dos jugadores vinculados |
 | `/meta` | `/meta` | Kill rates con fuente, período y muestra |
 

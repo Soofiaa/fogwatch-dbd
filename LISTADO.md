@@ -13,7 +13,7 @@ Ningún aviso sin fuente. Ningún rumor disfrazado de hecho. Si un dato no
 está confirmado, la tarjeta lo dice.
 
 Comandos: /configurar, /actualizacion, /parche, /eventos, /codigos,
-/codigo, /vincular, /estadisticas, /comparar, /meta, /fuentes, /ayuda.
+/codigo, /vincular, /datos, /comparar, /meta, /fuentes, /ayuda.
 
 Bot de comunidad, no afiliado a Behaviour Interactive.
 
@@ -30,6 +30,6 @@ No announcement without a source. No rumor dressed up as fact. If a detail
 is not confirmed, the card says so.
 
 Commands: /settings, /update, /patch, /events, /codes, /code, /link,
-/statistics, /compare, /meta, /sources, /help.
+/stats, /compare, /meta, /sources, /help.
 
 Community bot, not affiliated with Behaviour Interactive.

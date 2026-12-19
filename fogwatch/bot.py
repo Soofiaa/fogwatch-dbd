@@ -76,20 +76,20 @@ COMANDOS = {
     },
     "vincular": {
         "en": "link",
-        "descripcion_es": "Vincula tu cuenta de Steam para ver tus estadísticas",
-        "descripcion_en": "Link your Steam account to see your statistics",
+        "descripcion_es": "Vincula tu cuenta de Steam para ver tus datos",
+        "descripcion_en": "Link your Steam account to see your stats",
         "solo_admin": False,
     },
-    "estadisticas": {
-        "en": "statistics",
-        "descripcion_es": "Estadísticas de Dead by Daylight desde Steam",
-        "descripcion_en": "Dead by Daylight statistics from Steam",
+    "datos": {
+        "en": "stats",
+        "descripcion_es": "Tus datos de Steam de Dead by Daylight",
+        "descripcion_en": "Your Dead by Daylight Steam stats",
         "solo_admin": False,
     },
     "comparar": {
         "en": "compare",
-        "descripcion_es": "Compara tus estadísticas con otra persona vinculada",
-        "descripcion_en": "Compare your statistics with another linked person",
+        "descripcion_es": "Compara tus datos con otra persona vinculada",
+        "descripcion_en": "Compare your stats with another linked person",
         "solo_admin": False,
     },
     "meta": {
@@ -105,6 +105,33 @@ COMANDOS = {
         "solo_admin": False,
     },
 }
+
+
+if app_commands is not None:
+    class TraductorComandos(app_commands.Translator):
+        """Nombres y descripciones en inglés según COMANDOS.
+
+        El nombre base y la descripción base van en español; Discord
+        pide la traducción al sincronizar y muestra cada comando en el
+        idioma de la persona (p. ej. /datos en español, /stats en
+        inglés). Sin traducción, Discord usa el texto base.
+        """
+
+        async def translate(self, string, locale, context):
+            codigo = str(getattr(locale, "value", locale)).lower()
+            if not codigo.startswith("en"):
+                return None
+            texto = str(string)
+            ubicacion = getattr(context, "location", None)
+            if ubicacion == app_commands.TranslationContextLocation.command_name:
+                for nombre, datos in COMANDOS.items():
+                    if texto == nombre:
+                        return datos["en"]
+            if ubicacion == app_commands.TranslationContextLocation.command_description:
+                for datos in COMANDOS.values():
+                    if texto == datos["descripcion_es"]:
+                        return datos["descripcion_en"]
+            return None
 
 
 def cargar_env(ruta: str = ".env") -> None:
@@ -404,8 +431,8 @@ def crear_bot(almacen: AlmacenConfig | None = None):
         guardar_vinculo(almacen, interaccion.user.id, steamid)
         await interaccion.followup.send(i18n.texto(idioma, "stats.linked"), ephemeral=True)
 
-    @arbol.command(name="estadisticas", description=COMANDOS["estadisticas"]["descripcion_es"])
-    async def estadisticas_cmd(
+    @arbol.command(name="datos", description=COMANDOS["datos"]["descripcion_es"])
+    async def datos_cmd(
         interaccion: discord.Interaction, usuario: discord.Member | None = None, visible: bool = False
     ) -> None:
         idioma = idioma_de(interaccion.guild_id)
@@ -540,7 +567,7 @@ def crear_bot(almacen: AlmacenConfig | None = None):
             "• `/codigos` — códigos disponibles\n"
             "• `/parche` — últimos cambios del juego\n"
             "• `/eventos` — eventos activos y próximos\n"
-            "• `/estadisticas` — tus números en Steam\n"
+            "• `/datos` — tus datos de Steam\n"
             "• `/ayuda` — cómo usar el bot\n\n"
             "Si administras el servidor, toca **Configurar / Set up** y elige idioma y canal: llegan todos los avisos, sin elegir nada más.\n"
             "Mi página: https://soofiaa.github.io/fogwatch-dbd/\n\n"
@@ -550,7 +577,7 @@ def crear_bot(almacen: AlmacenConfig | None = None):
             "• `/codes` — available codes\n"
             "• `/patch` — latest game changes\n"
             "• `/events` — active and upcoming events\n"
-            "• `/statistics` — your Steam numbers\n"
+            "• `/stats` — your Steam stats\n"
             "• `/help` — how to use the bot\n\n"
             "If you run this server, tap **Configurar / Set up** and pick a language and channel: all announcements arrive there.\n"
             "My page: https://soofiaa.github.io/fogwatch-dbd/"
@@ -612,6 +639,8 @@ def crear_bot(almacen: AlmacenConfig | None = None):
         for guild in cliente.guilds:
             if not aviso_ya_enviado(almacen, guild.id, "bienvenida"):
                 await _presentarse(guild)
+        # Nombres/descripciones en inglés al sincronizar (COMANDOS).
+        await arbol.set_translator(TraductorComandos())
         # Sincronización por servidor: los comandos aparecen al instante.
         # La sincronización global de Discord puede tardar hasta una hora.
         if os.environ.get("FOGWATCH_PUBLIC", "").strip() == "1":

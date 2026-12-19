@@ -15,7 +15,7 @@ LIMITES = {
     "pesado": (5, 60),  # comandos que consultan servicios externos
     "admin": (3, 60),  # publicar tarjetas / configurar
 }
-PESADOS = {"actualizacion", "parche", "eventos", "vincular", "estadisticas", "comparar"}
+PESADOS = {"actualizacion", "parche", "eventos", "vincular", "datos", "comparar"}
 ADMIN = {"configurar"}
 
 
