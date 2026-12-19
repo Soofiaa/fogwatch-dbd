@@ -448,6 +448,34 @@ def crear_bot(almacen: AlmacenConfig | None = None):
         borrar_servidor(almacen, guild.id)
 
     @cliente.event
+    async def on_guild_join(guild: discord.Guild) -> None:
+        # Presentación al entrar, como Athena: en el canal de sistema o
+        # el primero donde pueda escribir. Bilingüe, español primero
+        # porque es el idioma por defecto del servidor.
+        mensaje = (
+            "🌫️ **¡Hola! Soy Fogwatch DBD.**\n\n"
+            "🇪🇸 Bot en **español** e 🇬🇧 **inglés**: códigos, parches, eventos y "
+            "estadísticas de Dead by Daylight, siempre con fuente. El idioma "
+            "predeterminado del servidor es **español**.\n"
+            "⚙️ Para partir, un administrador usa `/configurar` y elige idioma "
+            "y canal de avisos.\n\n"
+            "🇬🇧 **Hi! I am Fogwatch DBD.** I speak **English** and **Spanish**: "
+            "Dead by Daylight codes, patches, events and stats, always with a "
+            "source. The default server language is **Spanish**; an administrator "
+            "can change it with `/configurar` and pick the announcement channel."
+        )
+        try:
+            canal = guild.system_channel
+            if canal is None or not canal.permissions_for(guild.me).send_messages:
+                canal = next(
+                    (c for c in guild.text_channels
+                     if c.permissions_for(guild.me).send_messages), None)
+            if canal is not None:
+                await canal.send(mensaje)
+        except Exception as error:
+            print(f"No pude enviar la bienvenida: {error}", flush=True)
+
+    @cliente.event
     async def on_ready() -> None:
         # Latido y vigilancia primero: si la sincronización de comandos
         # se demora (límite de Discord), el bot igual se reporta sano.
