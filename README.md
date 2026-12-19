@@ -43,7 +43,6 @@ diagonal. Sin `@everyone` por defecto y sin duplicados.
 | Español | English | Qué hace |
 |---|---|---|
 | `/configurar` | `/settings` | Idioma, canal de avisos, categorías y rol opcional (administradores) |
-| `/probar` | `/test` | Tarjeta de prueba en el canal configurado |
 | `/ayuda` | `/help` | Qué hace Fogwatch y cómo partir |
 | `/fuentes` | `/sources` | Origen de los datos y qué significa cada estado |
 | `/actualizacion` | `/update` | Última actualización oficial |

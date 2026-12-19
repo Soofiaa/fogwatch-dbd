@@ -22,7 +22,7 @@
   "events.title": "Eventos vigentes y próximos",
   "glossary.pending": "traducción pendiente",
   "help.body": "**La niebla avisa. Fogwatch confirma.**\nVigilo Dead by Daylight por ti: actualizaciones, eventos, códigos y estadísticas, siempre con la fuente a la vista.",
-  "help.commands": "`/configurar` — idioma y canal de avisos (administradores)\n`/probar` — envía la tarjeta de prueba\n`/ayuda` — esta tarjeta\n`/fuentes` — de dónde salen los datos y qué significa cada estado",
+  "help.commands": "`/configurar` — idioma y canal de avisos (administradores)\n`/ayuda` — esta tarjeta\n`/fuentes` — de dónde salen los datos y qué significa cada estado",
   "help.commands_title": "Comandos",
   "help.footer": "Bot de comunidad, no afiliado a Behaviour Interactive.",
   "help.promise": "Ningún aviso sin fuente. Ningún rumor disfrazado de hecho. Si un dato no está confirmado, la tarjeta lo dice.",

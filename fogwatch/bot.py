@@ -36,12 +36,6 @@ COMANDOS = {
         "descripcion_en": "Set Fogwatch language, channel and alerts",
         "solo_admin": True,
     },
-    "probar": {
-        "en": "test",
-        "descripcion_es": "Envía la tarjeta de prueba al canal de avisos",
-        "descripcion_en": "Send the test card to the alert channel",
-        "solo_admin": False,
-    },
     "ayuda": {
         "en": "help",
         "descripcion_es": "Qué hace Fogwatch DBD y sus comandos",
@@ -185,23 +179,6 @@ def crear_bot(almacen: AlmacenConfig | None = None):
         idioma = idioma_de(interaccion.guild_id)
         embed = discord.Embed.from_dict(tarjetas.tarjeta_fuentes(idioma))
         await interaccion.response.send_message(embed=embed, ephemeral=not visible)
-
-    @arbol.command(name="probar", description=COMANDOS["probar"]["descripcion_es"])
-    async def probar(interaccion: discord.Interaction) -> None:
-        config = almacen.obtener(interaccion.guild_id or 0)
-        if config.canal_id is None:
-            await interaccion.response.send_message(
-                i18n.texto(config.idioma, "settings.no_channel"), ephemeral=True
-            )
-            return
-        canal = cliente.get_channel(config.canal_id)
-        datos = tarjetas.tarjeta_prueba(config.idioma)
-        embed = discord.Embed.from_dict(datos)
-        if canal is not None:
-            await canal.send(embed=embed)
-        await interaccion.response.send_message(
-            i18n.texto(config.idioma, "test.sent"), ephemeral=True
-        )
 
     _cache_parches: dict[str, tuple[float, list]] = {}
 
@@ -460,7 +437,7 @@ def crear_bot(almacen: AlmacenConfig | None = None):
             "1. `/configurar` y elige **idioma** y **canal** de avisos.\n"
             "2. En el mismo comando, activa las **categorías** que quieras "
             "(actualizaciones, eventos, códigos) y un **rol** a mencionar si quieres.\n"
-            "3. Prueba con `/probar`: llega una tarjeta de ejemplo al canal.\n"
+            "3. Listo: los avisos llegan solos a ese canal.\n"
             "Consultar (`/codigos`, `/parche`…) es privado por defecto; con "
             "`visible: verdadero` queda público en el canal.\n"
             "🌐 Sitio y manual: https://soofiaa.github.io/fogwatch-dbd/\n\n"
@@ -471,7 +448,7 @@ def crear_bot(almacen: AlmacenConfig | None = None):
             "1. `/configurar` and pick the **language** and announcement **channel**.\n"
             "2. In the same command, turn on the **categories** you want "
             "(updates, events, codes) and an optional **role** to mention.\n"
-            "3. Try `/probar`: a sample card arrives in the channel.\n"
+            "3. Done: announcements arrive in that channel on their own.\n"
             "Lookups (`/codigos`, `/parche`…) are private by default; with "
             "`visible: true` they become public in the channel.\n"
             "🌐 Website and manual: https://soofiaa.github.io/fogwatch-dbd/"

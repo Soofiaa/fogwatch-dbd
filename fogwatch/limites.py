@@ -16,7 +16,7 @@ LIMITES = {
     "admin": (3, 60),  # publicar tarjetas / configurar
 }
 PESADOS = {"actualizacion", "parche", "eventos", "vincular", "estadisticas", "comparar"}
-ADMIN = {"probar", "configurar"}
+ADMIN = {"configurar"}
 
 
 def grupo_de(comando: str) -> str:

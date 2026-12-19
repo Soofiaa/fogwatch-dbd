@@ -17,7 +17,7 @@
       s1t: 'Invita', s1d: 'Elige tu servidor y autoriza a Fogwatch.',
       s2t: 'Configura', s2d: 'Elige el canal de avisos, el idioma y las categorías.',
       s3t: 'Listo', s3d: 'Los avisos llegan solos, cada uno con su fuente.',
-      cmdH: 'Comandos', cmdSub: '13 comandos, agrupados por lo que hacen.', cmdNote: 'Consultar es privado por defecto; con visible: verdadero la tarjeta queda pública en el canal. Los avisos automáticos sí los ve todo el servidor.',
+      cmdH: 'Comandos', cmdSub: '12 comandos, agrupados por lo que hacen.', cmdNote: 'Consultar es privado por defecto; con visible: verdadero la tarjeta queda pública en el canal. Los avisos automáticos sí los ve todo el servidor.',
       ctaH: 'Súmalo a tu servidor', legal: 'Bot de comunidad, no afiliado a Behaviour Interactive.', privacy: 'Privacidad', terms: 'Términos',
       title: 'Fogwatch DBD — Bot de Discord para Dead by Daylight',
       desc: 'Códigos, parches, eventos y estadísticas de Dead by Daylight en tu Discord, siempre con fuente.',
@@ -28,7 +28,7 @@
         ofi: [['/actualizacion', 'La última actualización oficial, en tu idioma.'], ['/parche', 'Notas de parche con detalle: balance, correcciones y problemas conocidos.'], ['/eventos', 'Eventos activos y próximos.']],
         ply: [['/vincular', 'Vincula tu perfil de Steam.'], ['/estadisticas', 'Tus estadísticas de Steam.'], ['/comparar', 'Compara tus estadísticas con otra persona vinculada.']],
         dat: [['/meta', 'Estadísticas del juego con fuente, período y muestra.'], ['/fuentes', 'De dónde salen los datos y qué significa confirmado.']],
-        srv: [['/configurar', 'Idioma, canal y categorías de aviso del servidor.'], ['/probar', 'Manda una tarjeta de prueba al canal configurado.'], ['/ayuda', 'Qué hace Fogwatch y cómo partir.']]
+        srv: [['/configurar', 'Idioma, canal y categorías de aviso del servidor.'], ['/ayuda', 'Qué hace Fogwatch y cómo partir.']]
       }
     },
     en: {
@@ -47,7 +47,7 @@
       s1t: 'Invite', s1d: 'Pick your server and authorize Fogwatch.',
       s2t: 'Set up', s2d: 'Choose the alerts channel, language and categories.',
       s3t: 'Done', s3d: 'Alerts arrive on their own, each with its source.',
-      cmdH: 'Commands', cmdSub: '13 commands, grouped by what they do.', cmdNote: 'Lookups are private by default; with visible: true the card becomes public in the channel. Automatic announcements are seen by the whole server.',
+      cmdH: 'Commands', cmdSub: '12 commands, grouped by what they do.', cmdNote: 'Lookups are private by default; with visible: true the card becomes public in the channel. Automatic announcements are seen by the whole server.',
       ctaH: 'Add it to your server', legal: 'Community bot, not affiliated with Behaviour Interactive.', privacy: 'Privacy', terms: 'Terms',
       title: 'Fogwatch DBD — Discord bot for Dead by Daylight',
       desc: 'Codes, patches, events and stats for Dead by Daylight in your Discord, always with a source.',
@@ -58,7 +58,7 @@
         ofi: [['/actualizacion', 'The latest official update, in your language.'], ['/parche', 'Detailed patch notes: balance, fixes and known issues.'], ['/eventos', 'Active and upcoming events.']],
         ply: [['/vincular', 'Link your Steam profile.'], ['/estadisticas', 'Your Steam stats.'], ['/comparar', 'Compare your stats with another linked person.']],
         dat: [['/meta', 'Game stats with source, period and sample.'], ['/fuentes', 'Where the data comes from and what confirmed means.']],
-        srv: [['/configurar', 'Language, channel and alert categories for the server.'], ['/probar', 'Sends a test card to the configured channel.'], ['/ayuda', 'What Fogwatch does and how to get started.']]
+        srv: [['/configurar', 'Language, channel and alert categories for the server.'], ['/ayuda', 'What Fogwatch does and how to get started.']]
       }
     }
   };
