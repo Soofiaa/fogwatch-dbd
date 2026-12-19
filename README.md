@@ -51,7 +51,7 @@ diagonal. Sin `@everyone` por defecto y sin duplicados.
 | `/codigos` | `/codes` | Códigos activos con foto, en un solo mensaje |
 | `/codigo` | `/code` | Detalle de un código: recompensa, vencimiento, fuente |
 | `/vincular` | `/link` | Vincula tu perfil de Steam |
-| `/datos` | `/stats` | Tus datos de Steam (o los de otra persona vinculada) |
+| `/datos` | `/stats` | Tus datos de Steam; privado, salvo `compartir: sí` |
 | `/comparar` | `/compare` | Compara dos jugadores vinculados |
 | `/meta` | `/meta` | Kill rates con fuente, período y muestra |
 

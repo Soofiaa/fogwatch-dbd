@@ -131,6 +131,13 @@ if app_commands is not None:
                 for datos in COMANDOS.values():
                     if texto == datos["descripcion_es"]:
                         return datos["descripcion_en"]
+            if ubicacion == app_commands.TranslationContextLocation.parameter_name:
+                return {"compartir": "share"}.get(texto)
+            if ubicacion == app_commands.TranslationContextLocation.parameter_description:
+                return {
+                    "¿Mostrar tus datos en el canal? No por defecto":
+                        "Show your stats in the channel? No by default",
+                }.get(texto)
             return None
 
 
@@ -430,8 +437,13 @@ def crear_bot(almacen: AlmacenConfig | None = None):
         await interaccion.followup.send(i18n.texto(idioma, "stats.linked"), ephemeral=True)
 
     @arbol.command(name="datos", description=COMANDOS["datos"]["descripcion_es"])
+    @app_commands.describe(
+        compartir="¿Mostrar tus datos en el canal? No por defecto"
+    )
     async def datos_cmd(
-        interaccion: discord.Interaction, usuario: discord.Member | None = None
+        interaccion: discord.Interaction,
+        usuario: discord.Member | None = None,
+        compartir: bool = False,
     ) -> None:
         idioma = idioma_de(interaccion.guild_id)
         objetivo = usuario or interaccion.user
@@ -441,7 +453,9 @@ def crear_bot(almacen: AlmacenConfig | None = None):
                 i18n.texto(idioma, "stats.not_linked"), ephemeral=True
             )
             return
-        await interaccion.response.defer(ephemeral=True)
+        # Privado por defecto; compartir solo publica los datos propios.
+        publico = compartir and objetivo.id == interaccion.user.id
+        await interaccion.response.defer(ephemeral=not publico)
         try:
             stats = await asyncio.to_thread(steam.obtener_estadisticas, steamid)
             nombre_steam = await asyncio.to_thread(steam.obtener_nombre, steamid)
@@ -451,7 +465,7 @@ def crear_bot(almacen: AlmacenConfig | None = None):
         embed = discord.Embed.from_dict(
             tarjetas.tarjeta_estadisticas(nombre_steam or objetivo.display_name, stats, idioma)
         )
-        await interaccion.followup.send(embed=embed, ephemeral=True)
+        await interaccion.followup.send(embed=embed, ephemeral=not publico)
 
     @arbol.command(name="comparar", description=COMANDOS["comparar"]["descripcion_es"])
     async def comparar_cmd(
