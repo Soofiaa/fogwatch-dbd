@@ -168,6 +168,91 @@ def crear_bot(almacen: AlmacenConfig | None = None):
             return "es"
         return almacen.obtener(guild_id).idioma
 
+
+    # --- Bienvenida con botón «Configurar» (persistente) ---
+    # El botón lo ven todos, pero el panel solo se abre a administradores.
+    def _es_admin(interaccion) -> bool:
+        permisos = getattr(interaccion.user, "guild_permissions", None)
+        return bool(permisos and permisos.administrator)
+
+    def _texto_panel(idioma: str) -> str:
+        if idioma == "en":
+            return ("**Set up Fogwatch** (just once)\n"
+                    "1. Pick the language.\n"
+                    "2. Pick the channel for announcements.\n"
+                    "Done: all announcements arrive there, nothing else to pick.")
+        return ("**Configura Fogwatch** (una sola vez)\n"
+                "1. Elige el idioma.\n"
+                "2. Elige el canal donde quieres los avisos.\n"
+                "Y listo: llegan todos los avisos a ese canal, sin elegir nada más.")
+
+    class PanelConfig(discord.ui.View):
+        def __init__(self):
+            super().__init__(timeout=None)
+
+        @discord.ui.select(
+            custom_id="fogwatch_panel_idioma",
+            placeholder="Idioma / Language",
+            options=[
+                discord.SelectOption(label="Español", value="es"),
+                discord.SelectOption(label="English", value="en"),
+            ],
+        )
+        async def elegir_idioma(self, interaccion, select):
+            if not _es_admin(interaccion):
+                await interaccion.response.send_message(
+                    "Esto lo puede hacer un administrador del servidor. / "
+                    "Only a server administrator can do this.", ephemeral=True)
+                return
+            config = almacen.obtener(interaccion.guild_id)
+            config.idioma = select.values[0]
+            almacen.guardar(config)
+            await interaccion.response.edit_message(
+                content=_texto_panel(config.idioma), view=self)
+
+        @discord.ui.select(
+            custom_id="fogwatch_panel_canal",
+            placeholder="Canal de avisos / Announcements channel",
+            cls=discord.ui.ChannelSelect,
+            channel_types=[discord.ChannelType.text],
+        )
+        async def elegir_canal(self, interaccion, select):
+            if not _es_admin(interaccion):
+                await interaccion.response.send_message(
+                    "Esto lo puede hacer un administrador del servidor. / "
+                    "Only a server administrator can do this.", ephemeral=True)
+                return
+            config = almacen.obtener(interaccion.guild_id)
+            config.canal_id = select.values[0].id
+            config.categorias = CATEGORIAS  # todos los avisos, sin elegir
+            almacen.guardar(config)
+            if config.idioma == "en":
+                mensaje = f"✅ Done: announcements will arrive in <#{config.canal_id}>."
+            else:
+                mensaje = f"✅ Listo: los avisos llegarán a <#{config.canal_id}>."
+            await interaccion.response.edit_message(content=mensaje, view=None)
+
+    class Bienvenida(discord.ui.View):
+        def __init__(self):
+            super().__init__(timeout=None)
+
+        @discord.ui.button(label="Configurar / Set up",
+                           style=discord.ButtonStyle.primary,
+                           custom_id="fogwatch_configurar")
+        async def configurar_boton(self, interaccion, boton):
+            idioma = idioma_de(interaccion.guild_id)
+            if not _es_admin(interaccion):
+                mensaje = ("Only a server administrator can do this. 🙂"
+                           if idioma == "en" else
+                           "Esto lo puede hacer un administrador del servidor. 🙂")
+                await interaccion.response.send_message(mensaje, ephemeral=True)
+                return
+            await interaccion.response.send_message(
+                _texto_panel(idioma), view=PanelConfig(), ephemeral=True)
+
+    cliente.add_view(Bienvenida())
+    cliente.add_view(PanelConfig())
+
     @arbol.command(name="ayuda", description=COMANDOS["ayuda"]["descripcion_es"])
     async def ayuda(interaccion: discord.Interaction, visible: bool = False) -> None:
         idioma = idioma_de(interaccion.guild_id)
@@ -429,7 +514,26 @@ def crear_bot(almacen: AlmacenConfig | None = None):
         # el primero donde pueda escribir. Bilingüe, español primero
         # porque es el idioma por defecto del servidor.
         mensaje = (
-            '🌫️ **¡Hola! Soy Fogwatch DBD** 👋\n\nAviso las novedades de **Dead by Daylight**: códigos gratis, cambios del juego y eventos. Así no tienen que andar buscando.\n\n**Para partir** (una persona administradora, una sola vez):\n1. Escribe `/configurar` y aprieta Enter.\n2. Elige el idioma y el canal donde quieres mis avisos.\nY listo: llegan **todos** los avisos a ese canal, sin elegir nada.\n\nCuando haya novedades, aviso solo en ese canal.\n\n**¿Quieres preguntarme algo?** Escribe `/` y elige, por ejemplo `/codigos`. La respuesta la ves solo tú; si quieres que la vea todo el canal, pon `visible` en verdadero.\n¿Dudas? `/ayuda` o mi página: https://soofiaa.github.io/fogwatch-dbd/\n\n**Hi! I am Fogwatch DBD** 👋\n\nI post **Dead by Daylight** news: free codes, game changes and events, so you do not have to go looking.\n\n**To start** (an administrator, just once):\n1. Type `/configurar` and press Enter.\n2. Pick the language and the channel for my announcements.\nDone: **all** announcements arrive in that channel, nothing to pick.\n\nWhen there is news, I post it in that channel.\n\n**Want to ask me something?** Type `/` and pick, for example `/codigos`. Only you see the answer; set `visible` to true if the whole channel should see it.\nQuestions? `/ayuda` or my page: https://soofiaa.github.io/fogwatch-dbd/'
+            "🌫️ **¡Hola! Soy Fogwatch DBD** 👋\n"
+            "Aviso las novedades de **Dead by Daylight**: códigos gratis, cambios del juego y eventos.\n\n"
+            "**Comandos para cualquiera:**\n"
+            "• `/codigos` — códigos gratis de hoy\n"
+            "• `/parche` — últimos cambios del juego\n"
+            "• `/eventos` — eventos activos y próximos\n"
+            "• `/estadisticas` — tus números en Steam\n"
+            "• `/ayuda` — cómo usarme\n\n"
+            "Si administras el servidor, toca **Configurar** y elige idioma y canal: llegan todos los avisos, sin elegir nada más.\n"
+            "Mi página: https://soofiaa.github.io/fogwatch-dbd/\n\n"
+            "**Hi! I am Fogwatch DBD** 👋\n"
+            "I post **Dead by Daylight** news: free codes, game changes and events.\n\n"
+            "**Commands for everyone:**\n"
+            "• `/codigos` — today's free codes\n"
+            "• `/parche` — latest game changes\n"
+            "• `/eventos` — active and upcoming events\n"
+            "• `/estadisticas` — your Steam numbers\n"
+            "• `/ayuda` — how to use me\n\n"
+            "If you run this server, tap **Configurar** and pick a language and channel: all announcements arrive there.\n"
+            "My page: https://soofiaa.github.io/fogwatch-dbd/"
         )
         try:
             canal = guild.system_channel
@@ -438,7 +542,7 @@ def crear_bot(almacen: AlmacenConfig | None = None):
                     (c for c in guild.text_channels
                      if c.permissions_for(guild.me).send_messages), None)
             if canal is not None:
-                await canal.send(mensaje)
+                await canal.send(mensaje, view=Bienvenida())
                 registrar_aviso(almacen, guild.id, "bienvenida")
         except Exception as error:
             print(f"No pude enviar la bienvenida: {error}", flush=True)
