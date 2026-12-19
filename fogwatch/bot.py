@@ -430,7 +430,7 @@ def crear_bot(almacen: AlmacenConfig | None = None):
         # porque es el idioma por defecto del servidor.
         mensaje = (
             "🌫️ **¡Hola! Soy Fogwatch DBD.**\n\n"
-            "🇪🇸 Bot en **español** e 🇬🇧 **inglés**: códigos, parches, eventos y "
+            "Bot en **español** e **inglés**: códigos, parches, eventos y "
             "estadísticas de Dead by Daylight, siempre con fuente. El idioma "
             "predeterminado del servidor es **español**.\n"
             "⚙️ **Cómo configurarlo** (un administrador, una sola vez):\n"
@@ -441,7 +441,7 @@ def crear_bot(almacen: AlmacenConfig | None = None):
             "Consultar (`/codigos`, `/parche`…) es privado por defecto; con "
             "`visible: verdadero` queda público en el canal.\n"
             "🌐 Sitio y manual: https://soofiaa.github.io/fogwatch-dbd/\n\n"
-            "🇬🇧 **Hi! I am Fogwatch DBD.** I speak **English** and **Spanish**: "
+            "**Hi! I am Fogwatch DBD.** I speak **English** and **Spanish**: "
             "Dead by Daylight codes, patches, events and stats, always with a "
             "source. The default server language is **Spanish**.\n"
             "⚙️ **How to set it up** (an administrator, just once):\n"
