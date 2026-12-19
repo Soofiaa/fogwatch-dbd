@@ -43,7 +43,7 @@
   "patch.none": "Todavía no tengo un parche para mostrar. Inténtalo de nuevo en un rato.",
   "patch.platforms": "Plataformas",
   "patch.source": "Fuente oficial",
-  "patch.summary_note": "Resumen de Fogwatch, no texto oficial. El detalle completo está en la fuente.",
+  "patch.summary_note": "Resumen de Fogwatch. El detalle completo está en la fuente.",
   "patch.title": "Parche {version}",
   "patch.updated": "Notas actualizadas",
   "settings.admin_only": "Solo administradores pueden cambiar la configuración.",

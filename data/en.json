@@ -43,7 +43,7 @@
   "patch.none": "No patch to show yet. Try again in a bit.",
   "patch.platforms": "Platforms",
   "patch.source": "Official source",
-  "patch.summary_note": "Fogwatch summary, not official text. Full detail is at the source.",
+  "patch.summary_note": "Fogwatch summary. Full detail is at the source.",
   "patch.title": "Patch {version}",
   "patch.updated": "Notes updated",
   "settings.admin_only": "Only administrators can change settings.",
