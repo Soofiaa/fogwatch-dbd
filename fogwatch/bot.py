@@ -535,7 +535,7 @@ def crear_bot(almacen: AlmacenConfig | None = None):
         # porque es el idioma por defecto del servidor.
         mensaje = (
             "🌫️ **¡Hola! Soy Fogwatch DBD** 👋\n"
-            "Aviso las novedades de **Dead by Daylight**: códigos gratis, cambios del juego y eventos.\n\n"
+            "Aviso las novedades de **Dead by Daylight**: códigos, cambios del juego y eventos.\n\n"
             "**Comandos para cualquiera:**\n"
             "• `/codigos` — códigos disponibles\n"
             "• `/parche` — últimos cambios del juego\n"
@@ -545,7 +545,7 @@ def crear_bot(almacen: AlmacenConfig | None = None):
             "Si administras el servidor, toca **Configurar / Set up** y elige idioma y canal: llegan todos los avisos, sin elegir nada más.\n"
             "Mi página: https://soofiaa.github.io/fogwatch-dbd/\n\n"
             "**Hi! I am Fogwatch DBD** 👋\n"
-            "I post **Dead by Daylight** news: free codes, game changes and events.\n\n"
+            "I post **Dead by Daylight** news: codes, game changes and events.\n\n"
             "**Commands for everyone:**\n"
             "• `/codes` — available codes\n"
             "• `/patch` — latest game changes\n"
