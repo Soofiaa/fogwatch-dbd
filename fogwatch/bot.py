@@ -177,6 +177,26 @@ def crear_bot(almacen: AlmacenConfig | None = None):
         permisos = getattr(interaccion.user, "guild_permissions", None)
         return bool(permisos and permisos.administrator)
 
+
+    def idioma_persona(interaccion) -> str:
+        """Idioma de quien toca el botón, según su Discord.
+
+        Inglés o español según su locale; cualquier otro idioma usa el
+        idioma configurado del servidor. Independiente del idioma de
+        avisos que se elige en el panel.
+        """
+        locale = str(getattr(interaccion, "locale", "") or "").lower()
+        if locale.startswith("en"):
+            return "en"
+        if locale.startswith("es"):
+            return "es"
+        return idioma_de(interaccion.guild_id)
+
+    def _aviso_no_admin(idioma: str) -> str:
+        return ("Only a server administrator can do this. 🙂"
+                if idioma == "en" else
+                "Esto lo puede hacer un administrador del servidor. 🙂")
+
     def _texto_panel(idioma: str) -> str:
         if idioma == "en":
             return ("**Set up Fogwatch** (just once)\n"
@@ -203,14 +223,14 @@ def crear_bot(almacen: AlmacenConfig | None = None):
         async def elegir_idioma(self, interaccion, select):
             if not _es_admin(interaccion):
                 await interaccion.response.send_message(
-                    "Esto lo puede hacer un administrador del servidor. / "
-                    "Only a server administrator can do this.", ephemeral=True)
+                    _aviso_no_admin(idioma_persona(interaccion)),
+                    ephemeral=True)
                 return
             config = almacen.obtener(interaccion.guild_id)
             config.idioma = select.values[0]
             almacen.guardar(config)
             await interaccion.response.edit_message(
-                content=_texto_panel(config.idioma), view=self)
+                content=_texto_panel(idioma_persona(interaccion)), view=self)
 
         @discord.ui.select(
             custom_id="fogwatch_panel_canal",
@@ -221,14 +241,14 @@ def crear_bot(almacen: AlmacenConfig | None = None):
         async def elegir_canal(self, interaccion, select):
             if not _es_admin(interaccion):
                 await interaccion.response.send_message(
-                    "Esto lo puede hacer un administrador del servidor. / "
-                    "Only a server administrator can do this.", ephemeral=True)
+                    _aviso_no_admin(idioma_persona(interaccion)),
+                    ephemeral=True)
                 return
             config = almacen.obtener(interaccion.guild_id)
             config.canal_id = select.values[0].id
             config.categorias = CATEGORIAS  # todos los avisos, sin elegir
             almacen.guardar(config)
-            if config.idioma == "en":
+            if idioma_persona(interaccion) == "en":
                 mensaje = f"✅ Done: announcements will arrive in <#{config.canal_id}>."
             else:
                 mensaje = f"✅ Listo: los avisos llegarán a <#{config.canal_id}>."
@@ -242,12 +262,10 @@ def crear_bot(almacen: AlmacenConfig | None = None):
                            style=discord.ButtonStyle.primary,
                            custom_id="fogwatch_configurar")
         async def configurar_boton(self, interaccion, boton):
-            idioma = idioma_de(interaccion.guild_id)
+            idioma = idioma_persona(interaccion)
             if not _es_admin(interaccion):
-                mensaje = ("Only a server administrator can do this. 🙂"
-                           if idioma == "en" else
-                           "Esto lo puede hacer un administrador del servidor. 🙂")
-                await interaccion.response.send_message(mensaje, ephemeral=True)
+                await interaccion.response.send_message(
+                    _aviso_no_admin(idioma), ephemeral=True)
                 return
             await interaccion.response.send_message(
                 _texto_panel(idioma), view=PanelConfig(), ephemeral=True)
