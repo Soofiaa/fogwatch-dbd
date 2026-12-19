@@ -447,8 +447,7 @@ def crear_bot(almacen: AlmacenConfig | None = None):
     async def on_guild_remove(guild: discord.Guild) -> None:
         borrar_servidor(almacen, guild.id)
 
-    @cliente.event
-    async def on_guild_join(guild: discord.Guild) -> None:
+    async def _presentarse(guild: discord.Guild) -> None:
         # Presentación al entrar, como Athena: en el canal de sistema o
         # el primero donde pueda escribir. Bilingüe, español primero
         # porque es el idioma por defecto del servidor.
@@ -485,8 +484,13 @@ def crear_bot(almacen: AlmacenConfig | None = None):
                      if c.permissions_for(guild.me).send_messages), None)
             if canal is not None:
                 await canal.send(mensaje)
+                registrar_aviso(almacen, guild.id, "bienvenida")
         except Exception as error:
             print(f"No pude enviar la bienvenida: {error}", flush=True)
+
+    @cliente.event
+    async def on_guild_join(guild: discord.Guild) -> None:
+        await _presentarse(guild)
 
     @cliente.event
     async def on_ready() -> None:
@@ -497,6 +501,11 @@ def crear_bot(almacen: AlmacenConfig | None = None):
             asyncio.create_task(_vigilar_parches())
             asyncio.create_task(_latido())
         print(f"Fogwatch DBD conectado como {cliente.user}", flush=True)
+        # Presentarse una sola vez también en los servidores donde ya
+        # estaba antes de que existiera el mensaje de bienvenida.
+        for guild in cliente.guilds:
+            if not aviso_ya_enviado(almacen, guild.id, "bienvenida"):
+                await _presentarse(guild)
         # Sincronización por servidor: los comandos aparecen al instante.
         # La sincronización global de Discord puede tardar hasta una hora.
         if os.environ.get("FOGWATCH_PUBLIC", "").strip() == "1":
