@@ -542,7 +542,7 @@ def crear_bot(almacen: AlmacenConfig | None = None):
             "• `/eventos` — eventos activos y próximos\n"
             "• `/estadisticas` — tus números en Steam\n"
             "• `/ayuda` — cómo usarme\n\n"
-            "Si administras el servidor, toca **Configurar** y elige idioma y canal: llegan todos los avisos, sin elegir nada más.\n"
+            "Si administras el servidor, toca **Configurar / Set up** y elige idioma y canal: llegan todos los avisos, sin elegir nada más.\n"
             "Mi página: https://soofiaa.github.io/fogwatch-dbd/\n\n"
             "**Hi! I am Fogwatch DBD** 👋\n"
             "I post **Dead by Daylight** news: free codes, game changes and events.\n\n"
@@ -552,7 +552,7 @@ def crear_bot(almacen: AlmacenConfig | None = None):
             "• `/eventos` — active and upcoming events\n"
             "• `/estadisticas` — your Steam numbers\n"
             "• `/ayuda` — how to use me\n\n"
-            "If you run this server, tap **Configurar** and pick a language and channel: all announcements arrive there.\n"
+            "If you run this server, tap **Configurar / Set up** and pick a language and channel: all announcements arrive there.\n"
             "My page: https://soofiaa.github.io/fogwatch-dbd/"
         )
         try:
