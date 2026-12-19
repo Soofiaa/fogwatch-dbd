@@ -301,16 +301,16 @@ def crear_bot(almacen: AlmacenConfig | None = None):
     cliente.add_view(PanelConfig())
 
     @arbol.command(name="ayuda", description=COMANDOS["ayuda"]["descripcion_es"])
-    async def ayuda(interaccion: discord.Interaction, visible: bool = False) -> None:
+    async def ayuda(interaccion: discord.Interaction) -> None:
         idioma = idioma_de(interaccion.guild_id)
         embed = discord.Embed.from_dict(tarjetas.tarjeta_ayuda(idioma))
-        await interaccion.response.send_message(embed=embed, ephemeral=not visible)
+        await interaccion.response.send_message(embed=embed, ephemeral=True)
 
     @arbol.command(name="fuentes", description=COMANDOS["fuentes"]["descripcion_es"])
-    async def fuentes(interaccion: discord.Interaction, visible: bool = False) -> None:
+    async def fuentes(interaccion: discord.Interaction) -> None:
         idioma = idioma_de(interaccion.guild_id)
         embed = discord.Embed.from_dict(tarjetas.tarjeta_fuentes(idioma))
-        await interaccion.response.send_message(embed=embed, ephemeral=not visible)
+        await interaccion.response.send_message(embed=embed)
 
     _cache_parches: dict[str, tuple[float, list]] = {}
 
@@ -324,9 +324,9 @@ def crear_bot(almacen: AlmacenConfig | None = None):
         _cache_parches[idioma] = (_time.monotonic(), lista)
         return lista
 
-    async def _parche_actual(interaccion, constructor, visible: bool = False) -> None:
+    async def _parche_actual(interaccion, constructor) -> None:
         idioma = idioma_de(interaccion.guild_id)
-        await interaccion.response.defer(ephemeral=not visible)
+        await interaccion.response.defer()
         try:
             lista = await _obtener_parches(idioma)
         except Exception:
@@ -340,29 +340,27 @@ def crear_bot(almacen: AlmacenConfig | None = None):
             )
             return
         embed = discord.Embed.from_dict(constructor(lista[0], idioma))
-        await interaccion.followup.send(embed=embed, ephemeral=not visible)
+        await interaccion.followup.send(embed=embed)
 
     @arbol.command(
         name="actualizacion",
         description=COMANDOS["actualizacion"]["descripcion_es"],
     )
-    async def actualizacion(interaccion: discord.Interaction, visible: bool = False) -> None:
-        await _parche_actual(interaccion, tarjetas.tarjeta_parche, visible)
+    async def actualizacion(interaccion: discord.Interaction) -> None:
+        await _parche_actual(interaccion, tarjetas.tarjeta_parche)
 
     @arbol.command(name="parche", description=COMANDOS["parche"]["descripcion_es"])
-    async def parche(interaccion: discord.Interaction, visible: bool = False) -> None:
-        await _parche_actual(interaccion, tarjetas.tarjeta_parche, visible)
+    async def parche(interaccion: discord.Interaction) -> None:
+        await _parche_actual(interaccion, tarjetas.tarjeta_parche)
 
     @arbol.command(
         name="eventos", description=COMANDOS["eventos"]["descripcion_es"]
     )
-    async def eventos(interaccion: discord.Interaction, visible: bool = False) -> None:
-        await _parche_actual(interaccion, tarjetas.tarjeta_eventos, visible)
+    async def eventos(interaccion: discord.Interaction) -> None:
+        await _parche_actual(interaccion, tarjetas.tarjeta_eventos)
 
     @arbol.command(name="codigos", description=COMANDOS["codigos"]["descripcion_es"])
-    async def codigos_cmd(
-        interaccion: discord.Interaction, visible: bool = False
-    ) -> None:
+    async def codigos_cmd(interaccion: discord.Interaction) -> None:
         idioma = idioma_de(interaccion.guild_id)
         verificado, _ = codigos.cargar()
         activos = codigos.activos()
@@ -396,10 +394,10 @@ def crear_bot(almacen: AlmacenConfig | None = None):
         vista.add_item(discord.ui.TextDisplay(
             f"{i18n.texto(idioma, 'card.source')}: NightLight · {i18n.texto(idioma, 'codes.verified')} {verificado}"
         ))
-        await interaccion.response.send_message(view=vista, ephemeral=not visible)
+        await interaccion.response.send_message(view=vista)
 
     @arbol.command(name="codigo", description=COMANDOS["codigo"]["descripcion_es"])
-    async def codigo_cmd(interaccion: discord.Interaction, codigo: str, visible: bool = False) -> None:
+    async def codigo_cmd(interaccion: discord.Interaction, codigo: str) -> None:
         idioma = idioma_de(interaccion.guild_id)
         encontrado = codigos.buscar(codigo)
         if encontrado is None:
@@ -408,7 +406,7 @@ def crear_bot(almacen: AlmacenConfig | None = None):
             )
             return
         embed = discord.Embed.from_dict(tarjetas.tarjeta_codigo(encontrado, idioma))
-        await interaccion.response.send_message(embed=embed, ephemeral=not visible)
+        await interaccion.response.send_message(embed=embed)
 
     def _error_steam(idioma: str, error: steam.ErrorSteam) -> str:
         claves = {
@@ -433,7 +431,7 @@ def crear_bot(almacen: AlmacenConfig | None = None):
 
     @arbol.command(name="datos", description=COMANDOS["datos"]["descripcion_es"])
     async def datos_cmd(
-        interaccion: discord.Interaction, usuario: discord.Member | None = None, visible: bool = False
+        interaccion: discord.Interaction, usuario: discord.Member | None = None
     ) -> None:
         idioma = idioma_de(interaccion.guild_id)
         objetivo = usuario or interaccion.user
@@ -443,7 +441,7 @@ def crear_bot(almacen: AlmacenConfig | None = None):
                 i18n.texto(idioma, "stats.not_linked"), ephemeral=True
             )
             return
-        await interaccion.response.defer(ephemeral=not visible)
+        await interaccion.response.defer(ephemeral=True)
         try:
             stats = await asyncio.to_thread(steam.obtener_estadisticas, steamid)
             nombre_steam = await asyncio.to_thread(steam.obtener_nombre, steamid)
@@ -453,11 +451,11 @@ def crear_bot(almacen: AlmacenConfig | None = None):
         embed = discord.Embed.from_dict(
             tarjetas.tarjeta_estadisticas(nombre_steam or objetivo.display_name, stats, idioma)
         )
-        await interaccion.followup.send(embed=embed, ephemeral=not visible)
+        await interaccion.followup.send(embed=embed, ephemeral=True)
 
     @arbol.command(name="comparar", description=COMANDOS["comparar"]["descripcion_es"])
     async def comparar_cmd(
-        interaccion: discord.Interaction, usuario: discord.Member, visible: bool = False
+        interaccion: discord.Interaction, usuario: discord.Member
     ) -> None:
         idioma = idioma_de(interaccion.guild_id)
         propio = obtener_vinculo(almacen, interaccion.user.id)
@@ -467,7 +465,7 @@ def crear_bot(almacen: AlmacenConfig | None = None):
                 i18n.texto(idioma, "stats.not_linked"), ephemeral=True
             )
             return
-        await interaccion.response.defer(ephemeral=not visible)
+        await interaccion.response.defer(ephemeral=True)
         try:
             stats_a = await asyncio.to_thread(steam.obtener_estadisticas, propio)
             stats_b = await asyncio.to_thread(steam.obtener_estadisticas, ajeno)
@@ -483,13 +481,13 @@ def crear_bot(almacen: AlmacenConfig | None = None):
             embed = discord.Embed.from_dict(
                 tarjetas.tarjeta_estadisticas(nombre, stats, idioma)
             )
-            await interaccion.followup.send(embed=embed, ephemeral=not visible)
+            await interaccion.followup.send(embed=embed, ephemeral=True)
 
     @arbol.command(name="meta", description=COMANDOS["meta"]["descripcion_es"])
-    async def meta_cmd(interaccion: discord.Interaction, visible: bool = False) -> None:
+    async def meta_cmd(interaccion: discord.Interaction) -> None:
         idioma = idioma_de(interaccion.guild_id)
         embed = discord.Embed.from_dict(tarjetas.tarjeta_meta(idioma))
-        await interaccion.response.send_message(embed=embed, ephemeral=not visible)
+        await interaccion.response.send_message(embed=embed)
 
     @arbol.command(
         name="configurar", description=COMANDOS["configurar"]["descripcion_es"]

@@ -55,9 +55,9 @@ diagonal. Sin `@everyone` por defecto y sin duplicados.
 | `/comparar` | `/compare` | Compara dos jugadores vinculados |
 | `/meta` | `/meta` | Kill rates con fuente, período y muestra |
 
-Los comandos de información aceptan la opción `visible`: sin tocarla la
-respuesta es solo para ti; con `visible: verdadero` queda pública en el
-canal. Discord muestra cada comando en el idioma de cada persona.
+Los comandos de información se ven en el canal; tus datos y
+configuración, solo tú. Discord muestra cada comando en el idioma de
+cada persona.
 
 ## Privacidad
 
