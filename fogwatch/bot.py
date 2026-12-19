@@ -463,7 +463,8 @@ def crear_bot(almacen: AlmacenConfig | None = None):
             "(actualizaciones, eventos, códigos) y un **rol** a mencionar si quieres.\n"
             "3. Prueba con `/probar`: llega una tarjeta de ejemplo al canal.\n"
             "Consultar (`/codigos`, `/parche`…) es privado por defecto; con "
-            "`visible: verdadero` queda público en el canal.\n\n"
+            "`visible: verdadero` queda público en el canal.\n"
+            "🌐 Sitio y manual: https://soofiaa.github.io/fogwatch-dbd/\n\n"
             "🇬🇧 **Hi! I am Fogwatch DBD.** I speak **English** and **Spanish**: "
             "Dead by Daylight codes, patches, events and stats, always with a "
             "source. The default server language is **Spanish**.\n"
@@ -473,7 +474,8 @@ def crear_bot(almacen: AlmacenConfig | None = None):
             "(updates, events, codes) and an optional **role** to mention.\n"
             "3. Try `/probar`: a sample card arrives in the channel.\n"
             "Lookups (`/codigos`, `/parche`…) are private by default; with "
-            "`visible: true` they become public in the channel."
+            "`visible: true` they become public in the channel.\n"
+            "🌐 Website and manual: https://soofiaa.github.io/fogwatch-dbd/"
         )
         try:
             canal = guild.system_channel
