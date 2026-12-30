@@ -170,27 +170,41 @@ def token_desde_entorno() -> str:
 def vista_por_vencer(grupo, idioma: str):
     """Aviso agrupado «Códigos que vencen pronto» (decisión de Sofia).
 
-    Un solo mensaje con la lista ordenada por vencimiento, imagen chica
-    de Puntos de Sangre al lado del texto y fechas dd-mm-aaaa.
+    Un solo mensaje, separado en Puntos de Sangre (imagen chica al lado)
+    y Recompensas (galería), como /codigos. Orden por vencimiento dentro
+    de cada grupo y fechas dd-mm-aaaa.
     """
     vista = discord.ui.LayoutView(timeout=None)
-    lineas = [f"## {i18n.texto(idioma, 'codes.expiring_soon')}"] + [
-        f"`{c.codigo}` · {c.recompensa(idioma)} · "
-        f"{i18n.texto(idioma, 'codes.expires')} {codigos.formatear_fecha(c.vence)}"
-        for c in grupo
-    ]
-    # Imagen chica: la de un código de Puntos de Sangre del grupo; si no
-    # hay, la primera imagen disponible; si ninguna, solo texto.
-    foto = next(
-        (c.imagen for c in grupo if codigos.es_sangre(c) and c.imagen),
-        next((c.imagen for c in grupo if c.imagen), None),
+    vista.add_item(
+        discord.ui.TextDisplay(f"## {i18n.texto(idioma, 'codes.expiring_soon')}")
     )
-    if foto:
-        seccion = discord.ui.Section(accessory=discord.ui.Thumbnail(foto))
-        seccion.add_item(discord.ui.TextDisplay("\n".join(lineas)))
-        vista.add_item(seccion)
-    else:
+    sangre = [c for c in grupo if codigos.es_sangre(c)]
+    otros = [c for c in grupo if c not in sangre]
+    for titulo, subgrupo in (
+        ("🩸 Puntos de Sangre" if idioma == "es" else "🩸 Bloodpoints", sangre),
+        ("🎁 Recompensas" if idioma == "es" else "🎁 Rewards", otros),
+    ):
+        if not subgrupo:
+            continue
+        lineas = [f"### {titulo}"] + [
+            f"`{c.codigo}` · {c.recompensa(idioma)} · "
+            f"{i18n.texto(idioma, 'codes.expires')} "
+            f"{codigos.formatear_fecha(c.vence)}"
+            for c in subgrupo
+        ]
+        fotos = [c for c in subgrupo if c.imagen]
+        if subgrupo is sangre and fotos:
+            # Ícono chico al lado del texto, no galería grande.
+            seccion = discord.ui.Section(accessory=discord.ui.Thumbnail(fotos[0].imagen))
+            seccion.add_item(discord.ui.TextDisplay("\n".join(lineas)))
+            vista.add_item(seccion)
+            continue
         vista.add_item(discord.ui.TextDisplay("\n".join(lineas)))
+        if fotos:
+            galeria = discord.ui.MediaGallery()
+            for c in fotos[:10]:
+                galeria.add_item(media=c.imagen, description=c.codigo)
+            vista.add_item(galeria)
     fuentes = ", ".join(sorted({c.fuente for c in grupo}))
     vista.add_item(
         discord.ui.TextDisplay(

@@ -130,6 +130,34 @@ def test_por_vencer_agrupa_los_de_dos_dias_o_menos():
     assert codigos.por_vencer([_codigo(estado_codigo="discarded")], HOY) == []
 
 
+def test_vista_por_vencer_separa_sangre_y_recompensas():
+    from fogwatch import bot
+
+    hoy = date(2026, 12, 30)
+    grupo = codigos.por_vencer(codigos.activos(hoy), hoy)
+    vista = bot.vista_por_vencer(grupo, "es")
+    textos = []
+    for item in vista.children:
+        textos.append(getattr(item, "content", ""))
+        textos += [getattr(sub, "content", "") for sub in getattr(item, "children", [])]
+    texto = "\n".join(textos)
+    assert "### 🩸 Puntos de Sangre" in texto
+    assert "### 🎁 Recompensas" in texto
+    # Los de sangre van en su sección, antes que las recompensas.
+    assert texto.index("DBDDY") < texto.index("### 🎁")
+    assert texto.index("SANTACLOWNBNR") > texto.index("### 🎁")
+    assert "vence 31-12-2026" in texto
+    # Grupo solo de sangre: sin sección de recompensas.
+    solo_sangre = bot.vista_por_vencer([c for c in grupo if codigos.es_sangre(c)], "en")
+    textos_en = "\n".join(
+        getattr(item, "content", "")
+        + "\n".join(getattr(s, "content", "") for s in getattr(item, "children", []))
+        for item in solo_sangre.children
+    )
+    assert "### 🩸 Bloodpoints" in textos_en
+    assert "Rewards" not in textos_en
+
+
 def test_clave_grupo_cambia_si_entra_un_codigo_nuevo():
     hoy = date(2026, 12, 30)
     grupo = codigos.por_vencer(codigos.activos(hoy), hoy)
