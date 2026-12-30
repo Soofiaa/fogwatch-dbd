@@ -167,6 +167,40 @@ def token_desde_entorno() -> str:
     return token
 
 
+def vista_por_vencer(grupo, idioma: str):
+    """Aviso agrupado «Códigos que vencen pronto» (decisión de Sofia).
+
+    Un solo mensaje con la lista ordenada por vencimiento, imagen chica
+    de Puntos de Sangre al lado del texto y fechas dd-mm-aaaa.
+    """
+    vista = discord.ui.LayoutView(timeout=None)
+    lineas = [f"## {i18n.texto(idioma, 'codes.expiring_soon')}"] + [
+        f"`{c.codigo}` · {c.recompensa(idioma)} · "
+        f"{i18n.texto(idioma, 'codes.expires')} {codigos.formatear_fecha(c.vence)}"
+        for c in grupo
+    ]
+    # Imagen chica: la de un código de Puntos de Sangre del grupo; si no
+    # hay, la primera imagen disponible; si ninguna, solo texto.
+    foto = next(
+        (c.imagen for c in grupo if codigos.es_sangre(c) and c.imagen),
+        next((c.imagen for c in grupo if c.imagen), None),
+    )
+    if foto:
+        seccion = discord.ui.Section(accessory=discord.ui.Thumbnail(foto))
+        seccion.add_item(discord.ui.TextDisplay("\n".join(lineas)))
+        vista.add_item(seccion)
+    else:
+        vista.add_item(discord.ui.TextDisplay("\n".join(lineas)))
+    fuentes = ", ".join(sorted({c.fuente for c in grupo}))
+    vista.add_item(
+        discord.ui.TextDisplay(
+            f"{i18n.texto(idioma, 'codes.redeem')}\n"
+            f"{i18n.texto(idioma, 'card.source')}: {fuentes}"
+        )
+    )
+    return vista
+
+
 def crear_bot(almacen: AlmacenConfig | None = None):
     """Crea el cliente de discord.py con los comandos de la Fase 0."""
     if discord is None:
@@ -372,7 +406,7 @@ def crear_bot(almacen: AlmacenConfig | None = None):
         verificado, _ = codigos.cargar()
         activos = codigos.activos()
         vista = discord.ui.LayoutView(timeout=None)
-        sangre = [c for c in activos if "blood" in (c.recompensa_en or "").lower() or "sangre" in (c.recompensa_es or "").lower()]
+        sangre = [c for c in activos if codigos.es_sangre(c)]
         otros = [c for c in activos if c not in sangre]
         cabecera = [f"## {i18n.texto(idioma, 'codes.title')}", i18n.texto(idioma, "codes.redeem")]
         vista.add_item(discord.ui.TextDisplay("\n".join(cabecera)))
@@ -383,7 +417,7 @@ def crear_bot(almacen: AlmacenConfig | None = None):
             if not grupo:
                 continue
             lineas = [f"### {titulo}"] + [
-                f"`{c.codigo}` · {c.recompensa(idioma)} · {c.vence or '—'}" for c in grupo
+                f"`{c.codigo}` · {c.recompensa(idioma)} · {codigos.formatear_fecha(c.vence)}" for c in grupo
             ]
             fotos = [c for c in grupo if c.imagen]
             if grupo is sangre and fotos:
@@ -399,7 +433,7 @@ def crear_bot(almacen: AlmacenConfig | None = None):
                     galeria.add_item(media=c.imagen, description=c.codigo)
                 vista.add_item(galeria)
         vista.add_item(discord.ui.TextDisplay(
-            f"{i18n.texto(idioma, 'card.source')}: NightLight · {i18n.texto(idioma, 'codes.verified')} {verificado}"
+            f"{i18n.texto(idioma, 'card.source')}: NightLight · {i18n.texto(idioma, 'codes.verified')} {codigos.formatear_fecha(verificado)}"
         ))
         await interaccion.response.send_message(view=vista)
 
@@ -746,10 +780,10 @@ def crear_bot(almacen: AlmacenConfig | None = None):
                     await asyncio.to_thread(bluesky.detectar)
                 except Exception as error:
                     print(f"Vigilancia Bluesky: {error}")
-                # Códigos: anuncio de nuevos y recordatorios 48 h / 6 h.
-                from datetime import date, timedelta
-
-                hoy = date.today()
+                # Códigos: anuncio de nuevos (individual) y aviso agrupado
+                # «Códigos que vencen pronto» (vencen en 2 días o menos).
+                activos = codigos.activos()
+                grupo = codigos.por_vencer(activos)
                 for guild in cliente.guilds:
                     config = almacen.obtener(guild.id)
                     if config.canal_id is None or "codes" not in config.categorias:
@@ -757,26 +791,26 @@ def crear_bot(almacen: AlmacenConfig | None = None):
                     canal = cliente.get_channel(config.canal_id)
                     if canal is None:
                         continue
-                    for c in codigos.activos():
-                        claves = [(c.clave, "codes.new")] if c.anunciar else []
-                        if c.vence:
-                            vence = date.fromisoformat(c.vence)
-                            if vence - hoy <= timedelta(days=2):
-                                claves.append((f"{c.clave}:48h", "codes.reminder"))
-                            if vence - hoy <= timedelta(hours=6):
-                                claves.append((f"{c.clave}:6h", "codes.reminder"))
-                        for clave, titulo in claves:
-                            clave_local = f"{clave}:{config.idioma}"
-                            if aviso_ya_enviado(almacen, guild.id, clave_local):
-                                continue
-                            embed = discord.Embed.from_dict(
-                                tarjetas.tarjeta_codigo(c, config.idioma, titulo)
+                    contenido = f"<@&{config.rol_id}>" if config.rol_id else None
+                    for c in activos:
+                        if not c.anunciar:
+                            continue
+                        clave_local = f"{c.clave}:{config.idioma}"
+                        if aviso_ya_enviado(almacen, guild.id, clave_local):
+                            continue
+                        embed = discord.Embed.from_dict(
+                            tarjetas.tarjeta_codigo(c, config.idioma, "codes.new")
+                        )
+                        await canal.send(content=contenido, embed=embed)
+                        registrar_aviso(almacen, guild.id, clave_local)
+                    if grupo:
+                        clave_grupo = codigos.clave_grupo(grupo, config.idioma)
+                        if not aviso_ya_enviado(almacen, guild.id, clave_grupo):
+                            await canal.send(
+                                content=contenido,
+                                view=vista_por_vencer(grupo, config.idioma),
                             )
-                            contenido = (
-                                f"<@&{config.rol_id}>" if config.rol_id else None
-                            )
-                            await canal.send(content=contenido, embed=embed)
-                            registrar_aviso(almacen, guild.id, clave_local)
+                            registrar_aviso(almacen, guild.id, clave_grupo)
             except Exception as error:  # la vigilancia nunca tumba el bot
                 print(f"Vigilancia de parches: {error}")
             await asyncio.sleep(30 * 60)

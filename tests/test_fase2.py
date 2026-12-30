@@ -90,4 +90,50 @@ def test_tarjeta_lista_muestra_fuente_y_verificacion():
     tarjeta = tarjetas.tarjeta_codigos(codigos.activos(HOY), "es", verificado_el)
     assert "SCOOBY" in tarjeta["description"]
     assert "NightLight" in tarjeta["footer"]["text"]
-    assert "2026-12-17" in tarjeta["footer"]["text"]
+    assert "17-12-2026" in tarjeta["footer"]["text"]
+
+
+def test_formatear_fecha_dd_mm_aaaa():
+    assert codigos.formatear_fecha("2026-12-31") == "31-12-2026"
+    assert codigos.formatear_fecha("2027-01-01") == "01-01-2027"
+    assert codigos.formatear_fecha(None) == "—"
+    assert codigos.formatear_fecha("") == "—"
+    # Fecha inválida: se devuelve tal cual, no se inventa.
+    assert codigos.formatear_fecha("pronto") == "pronto"
+
+
+def test_tarjetas_muestran_fechas_dd_mm_aaaa():
+    detalle = tarjetas.tarjeta_codigo(codigos.buscar("DBDDY"), "es")
+    texto = str(detalle)
+    assert "31-12-2026" in texto
+    assert "2026-12-31" not in texto
+    lista = tarjetas.tarjeta_codigos(codigos.activos(HOY), "es", "2026-12-17")
+    assert "vence 31-12-2026" in lista["description"]
+    assert "2026-12-31" not in lista["description"]
+
+
+def test_por_vencer_agrupa_los_de_dos_dias_o_menos():
+    # El 30-12-2026 vencen pronto los del 31-12 y el del 01-01.
+    grupo = codigos.por_vencer(codigos.activos(date(2026, 12, 30)), date(2026, 12, 30))
+    assert [c.codigo for c in grupo] == [
+        "DBDDY",
+        "DBDXHH",
+        "DBDXHS",
+        "SANTACLOWNBNR",
+        "HARTSHORNE",
+    ]
+    # SCOOBY (11-01) y ROADTRIP quedan fuera; sin vencimiento tampoco entra.
+    assert codigos.por_vencer([_codigo(vence=None)], HOY) == []
+    assert codigos.por_vencer([_codigo(vence="2026-12-19")], HOY)[0].codigo == "PRUEBA"
+    assert codigos.por_vencer([_codigo(vence="2026-12-20")], HOY) == []
+    assert codigos.por_vencer([_codigo(vence="2026-12-16")], HOY) == []
+    assert codigos.por_vencer([_codigo(estado_codigo="discarded")], HOY) == []
+
+
+def test_clave_grupo_cambia_si_entra_un_codigo_nuevo():
+    hoy = date(2026, 12, 30)
+    grupo = codigos.por_vencer(codigos.activos(hoy), hoy)
+    clave = codigos.clave_grupo(grupo, "es")
+    assert clave == codigos.clave_grupo(list(reversed(grupo)), "es")
+    assert clave != codigos.clave_grupo(grupo, "en")
+    assert clave != codigos.clave_grupo(grupo + [_codigo(codigo="NUEVO")], "es")

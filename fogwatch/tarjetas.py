@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from . import i18n
+from . import codigos, i18n
 from .fuentes import Aviso, Estado
 
 COLOR_POR_ESTADO = {
@@ -200,7 +200,7 @@ def tarjeta_codigos(lista, idioma: str, verificado_el: str) -> dict:
     lineas = []
     for c in lista:
         vence = (
-            f"{i18n.texto(idioma, 'codes.expires')} {c.vence}"
+            f"{i18n.texto(idioma, 'codes.expires')} {codigos.formatear_fecha(c.vence)}"
             if c.vence
             else i18n.texto(idioma, "codes.no_expiry")
         )
@@ -214,7 +214,7 @@ def tarjeta_codigos(lista, idioma: str, verificado_el: str) -> dict:
         "footer": {
             "text": (
                 f"{i18n.texto(idioma, 'card.source')}: NightLight · "
-                f"{i18n.texto(idioma, 'codes.verified')} {verificado_el}"
+                f"{i18n.texto(idioma, 'codes.verified')} {codigos.formatear_fecha(verificado_el)}"
             )
         },
     }
@@ -232,7 +232,7 @@ def tarjeta_codigo(c, idioma: str, titulo_clave: str = "codes.detail_title", fot
         },
         {
             "name": i18n.texto(idioma, "codes.expiry"),
-            "value": f"{c.vence or i18n.texto(idioma, 'codes.no_expiry')}\n{i18n.texto(idioma, 'card.status')}: {estado(c.estado_vencimiento)}",
+            "value": f"{codigos.formatear_fecha(c.vence) if c.vence else i18n.texto(idioma, 'codes.no_expiry')}\n{i18n.texto(idioma, 'card.status')}: {estado(c.estado_vencimiento)}",
             "inline": False,
         },
     ]

@@ -14,7 +14,7 @@
   "codes.none": "Sin códigos activos registrados por ahora.",
   "codes.not_found": "No tengo ese código registrado. Revisa que esté bien escrito.",
   "codes.redeem": "Cómo canjear: en el juego, Tienda → Canjear, y escribe el código tal cual.",
-  "codes.reminder": "⏳ Un código vence pronto",
+  "codes.expiring_soon": "⏳ Códigos que vencen pronto",
   "codes.reward": "Recompensa",
   "codes.title": "🎟️ Códigos activos",
   "codes.verified": "Verificado el",

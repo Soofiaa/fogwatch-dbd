@@ -14,7 +14,7 @@
   "codes.none": "No active codes registered right now.",
   "codes.not_found": "I don't have that code registered. Check the spelling.",
   "codes.redeem": "How to redeem: in game, Store → Redeem, and enter the code exactly as shown.",
-  "codes.reminder": "⏳ A code expires soon",
+  "codes.expiring_soon": "⏳ Codes expiring soon",
   "codes.reward": "Reward",
   "codes.title": "🎟️ Active codes",
   "codes.verified": "Verified on",

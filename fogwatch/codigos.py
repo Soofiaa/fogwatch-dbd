@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import os
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 RUTA = Path(__file__).resolve().parent.parent / "data" / "codigos.json"
@@ -42,6 +42,56 @@ class Codigo:
     @property
     def clave(self) -> str:
         return f"codigo:{self.codigo}"
+
+
+def formatear_fecha(iso: str | None) -> str:
+    """Fecha ISO (2026-12-31) -> dd-mm-aaaa (31-12-2026), como la lee Sofia.
+
+    Sin fecha devuelve «—»; si el texto no es una fecha ISO válida se
+    devuelve tal cual, nunca se inventa ni se esconde el dato.
+    """
+    if not iso:
+        return "—"
+    try:
+        return date.fromisoformat(iso).strftime("%d-%m-%Y")
+    except ValueError:
+        return iso
+
+
+def es_sangre(c: Codigo) -> bool:
+    """¿La recompensa es Puntos de Sangre? (mismo criterio que /codigos)."""
+    return "blood" in (c.recompensa_en or "").lower() or "sangre" in (
+        c.recompensa_es or ""
+    ).lower()
+
+
+def por_vencer(
+    lista: list[Codigo], hoy: date | None = None, dias: int = 2
+) -> list[Codigo]:
+    """Códigos vigentes que vencen en `dias` días o menos, por vencimiento."""
+    hoy = hoy or date.today()
+    limite = hoy + timedelta(days=dias)
+    grupo = []
+    for c in lista:
+        if not c.vence or not c.vigente(hoy):
+            continue
+        try:
+            vence = date.fromisoformat(c.vence)
+        except ValueError:
+            continue
+        if vence <= limite:
+            grupo.append(c)
+    return sorted(grupo, key=lambda c: (c.vence, c.codigo))
+
+
+def clave_grupo(grupo: list[Codigo], idioma: str) -> str:
+    """Clave de deduplicación del aviso agrupado: códigos incluidos + idioma.
+
+    Si mañana entra un código nuevo al grupo, la clave cambia y se manda
+    un aviso nuevo con la lista actualizada; el mismo grupo no se repite.
+    """
+    codigos_grupo = ",".join(sorted(c.codigo for c in grupo))
+    return f"codigos-por-vencer:{codigos_grupo}:{idioma}"
 
 
 def cargar() -> tuple[str, list[Codigo]]:
